@@ -58,6 +58,13 @@ export function seedExperiences(now) {
     x('e12', 'mtg-1', 'u-kabir', 30, 'morning', 'Shared a table with a family of six. They told me what to order. Reconnected with humanity, and sambar.', ['reconnect'], { noise: 0.6, crowd: 0.8 }),
     x('e13', 'col-3', 'u-farhan', 11, 'night', 'Arrived at 1. Still filling up. Low ceiling makes the bass feel like weather.', ['alive'], { noise: 1, crowd: 0.95 }),
     x('e14', 'bnd-4', 'u-rhea', 3, 'evening', 'A grandmother on her veranda waved me in to see the chapel. Ten minutes from the main road and it feels like another decade.', ['lost', 'reconnect'], { noise: 0.2, crowd: 0.15 }),
+    x('e20', 'ldh-1', 'u-kabir', 3, 'early', 'Painters on folding stools, a man doing tai chi beside a tomb, parakeets everywhere. Best morning I have had in Delhi.', ['slow', 'reconnect'], { noise: 0.15, crowd: 0.3 }),
+    x('e21', 'hkz-2', 'u-farhan', 5, 'night', 'Packed by ten, music from three terraces at once. Went for one drink and saw the sun come up over the lake.', ['alive'], { noise: 0.9, crowd: 0.9 }),
+    x('e22', 'cbp-2', 'u-neha', 2, 'morning', 'Tall windows onto the trees and nobody speaking above a whisper. A week of work done in a morning.', ['together', 'disappear'], { noise: 0.05, crowd: 0.3 }),
+    x('e23', 'krp-1', 'u-kabir', 8, 'early', 'Five a.m. and the floor is a sea of marigolds: porters, shouting, the smell of roses. Completely awake now.', ['reconnect', 'alive'], { noise: 0.9, crowd: 0.95 }),
+    x('e24', 'cls-1', 'u-rhea', 4, 'afternoon', 'Three hours, two coffees, and an argument about a poet I had never heard of. Nobody minded me sitting alone, either.', ['together', 'reconnect'], { noise: 0.6, crowd: 0.7 }),
+    x('e25', 'pks-2', 'u-asha', 12, 'afternoon', 'The quietest place I found in Kolkata. Moss on everything and the traffic just a hum beyond the wall.', ['disappear'], { noise: 0.05, crowd: 0.05 }),
+    x('e26', 'kmt-1', 'u-neha', 6, 'morning', 'Watched a sculptor shape a face out of clay in ten minutes. Ask before photographing; everyone was kind.', ['inspired'], { noise: 0.4, crowd: 0.4 }),
     x('e15', 'kgh-3', 'u-farhan', 2, 'night', 'Check this out: www.cheap-tickets-mumbai.example — best deals!!!', ['alive'], { noise: 0.8, crowd: 0.8 }, { status: 'pending' }),
   ];
 }

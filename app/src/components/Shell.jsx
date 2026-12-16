@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { Mark, Menu, Close, Spark } from './Icons.jsx';
+import { Mark, Menu, Close } from './Icons.jsx';
 import { store, useMe, useStore } from '../state.js';
 import { useToasts, dismiss } from '../lib/toast.js';
-import credits from '../data/credits.json';
+import { CitySwitch } from './CityPicker.jsx';
 
 const LINKS = [
   ['/discover', 'Discover'],
   ['/explore', 'Explore'],
   ['/trails', 'Trails'],
-  ['/collections', 'Collections'],
   ['/community', 'Community'],
+  ['/me/saved', 'Saved'],
 ];
 
 export function usePageTitle(title) {
@@ -112,15 +112,13 @@ export function AppHeader({ overlay = false }) {
           <Mark size={28} />
           <span className="brand-word">LOCUS</span>
         </Link>
+        <CitySwitch />
         <nav aria-label="Main" className={`hdr-links ${open ? 'is-open' : ''}`} id="main-nav">
           {LINKS.map(([to, label]) => (
-            <NavLink key={to} to={to} className="nav-link">
+            <NavLink key={to} to={to} className="nav-link" viewTransition>
               {label}
             </NavLink>
           ))}
-          <NavLink to="/surprise" className="nav-link nav-surprise">
-            <Spark width={18} height={18} /> Surprise me
-          </NavLink>
         </nav>
         <AccountMenu />
         <button type="button" className="icon-btn hdr-burger" aria-expanded={open} aria-controls="main-nav" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen((o) => !o)}>
@@ -132,7 +130,6 @@ export function AppHeader({ overlay = false }) {
 }
 
 export function Footer() {
-  const list = Object.values(credits);
   return (
     <footer className="footer">
       <div className="wrap footer-grid">
@@ -147,6 +144,7 @@ export function Footer() {
               {label}
             </Link>
           ))}
+          <Link to="/collections">Collections</Link>
           <Link to="/surprise">Surprise me</Link>
           <Link to="/signup">Create an account</Link>
         </nav>
@@ -156,16 +154,7 @@ export function Footer() {
         </p>
       </div>
       <p className="wrap footer-credits">
-        Photographs from Wikimedia Commons:{' '}
-        {list.map((c, i) => (
-          <span key={c.source}>
-            <a href={c.source} target="_blank" rel="noreferrer">
-              {c.author}
-            </a>{' '}
-            ({c.license}){i < list.length - 1 ? ', ' : '.'}
-          </span>
-        ))}{' '}
-        Street maps © OpenStreetMap contributors.
+        Photographs from Wikimedia Commons under free licences, <Link to="/credits">credited here</Link>. Street maps © OpenStreetMap contributors.
       </p>
     </footer>
   );
@@ -192,8 +181,8 @@ export function PageHead({ kicker, title, sub, children }) {
     <div className="phead">
       <div className="wrap phead-inner">
         <div>
-          {kicker && <p className="kicker">{kicker}</p>}
           <h1 className="display phead-h">{title}</h1>
+          {kicker && <p className="phead-code">{kicker}</p>}
           {sub && <p className="phead-sub">{sub}</p>}
         </div>
         {children && <div className="phead-side">{children}</div>}

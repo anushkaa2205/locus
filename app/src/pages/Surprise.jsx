@@ -7,41 +7,54 @@ import { MoodChip, SaveButton } from '../components/PlaceBits.jsx';
 import { Arrow, Spark } from '../components/Icons.jsx';
 import { surprise, whyItFits } from '../lib/match.js';
 import { prefersReducedMotion } from '../lib/motion.js';
-import { store, track, useMe, useMyData } from '../state.js';
+import { store, track, useMe, useMyData, useScope } from '../state.js';
+import { NeedScope, RadiusChips } from '../components/CityPicker.jsx';
+import { useNearby, RADII } from '../lib/nearby.js';
+import { placeSub } from '../components/PlaceBits.jsx';
 import { priceLabel } from '../data/places.js';
 
 export default function Surprise() {
   const me = useMe();
   const data = useMyData();
+  const sc = useScope();
+  const city = sc.near ? null : sc.city;
+  const nb = useNearby(sc.near ? sc.here : null, sc.radiusKm);
+  const ready = sc.near ? !!sc.here : !!city;
+  // a deal needs a few places to choose between
+  const pool = sc.near ? (nb.places.length >= 6 ? nb.places : null) : undefined;
   const [seed, setSeed] = useState(() => Math.random());
   const [budget, setBudget] = useState(4);
   const ref = useRef(null);
   const favs = me?.favMoods?.length ? me.favMoods : (data.discoveries || []).slice(0, 3).map((d) => d.mood);
   const picks = useMemo(() => {
+    if (!ready || pool === null) return [];
     // re-deal until the budget is met (bounded)
     for (let i = 0; i < 12; i++) {
-      const r = surprise({ favMoods: favs, history: (data.history || []).map((h) => h.placeId), seed: (seed + i * 0.137) % 1 });
-      if (r.every((x) => x.place.price <= budget)) return r;
+      const r = surprise({ favMoods: favs, history: (data.history || []).map((h) => h.placeId), seed: (seed + i * 0.137) % 1, places: pool });
+      if (r.every((x) => x.place?.price <= budget)) return r;
     }
-    return surprise({ favMoods: favs, seed });
+    return surprise({ favMoods: favs, seed, places: pool }).filter((x) => x.place);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [seed, budget]);
+  }, [seed, budget, city, ready, pool]);
 
   useLayoutEffect(() => {
+    if (!picks.length) return;
     track('surprise');
     if (prefersReducedMotion()) return;
     const ctx = gsap.context(() => {
       gsap.from('.sp-card', { y: 60, rotate: (i) => [-6, 2, 7][i], opacity: 0, duration: 0.9, ease: 'expo.out', stagger: 0.12 });
     }, ref);
     return () => ctx.revert();
-  }, [seed]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seed, city, picks.length]);
 
+  if (!ready) return <NeedScope title="Surprise me" what="surprises" />;
+  const wider = RADII.find((r) => r > sc.radiusKm);
   return (
     <Page title="Surprise me" className="sp">
       <section className="sp-head wrap">
-        <p className="kicker">Surprise me</p>
         <h1 className="display sp-h">
-          Not sure where? <em className="serif-em">Let the city deal.</em>
+          Not sure where? <em className="serif-em">{sc.near ? 'Let the streets around you deal.' : 'Let the city deal.'}</em>
         </h1>
         <p className="phead-sub">
           {favs.length ? (
@@ -67,18 +80,50 @@ export default function Surprise() {
           </label>
         </div>
       </section>
+      {sc.near && !picks.length && (
+        <section className="wrap">
+          {nb.status === 'loading' ? (
+            <div className="near-loading" role="status">
+              <span className="near-ping" aria-hidden="true" />
+              Looking around you…
+            </div>
+          ) : (
+            <div className="empty-state">
+              <p className="empty-title">Not enough around you to deal from.</p>
+              <p>{nb.status === 'error' ? 'OpenStreetMap did not answer just now.' : `LOCUS found fewer than six places within ${sc.radiusKm} km.`}</p>
+              {nb.status === 'error' ? (
+                <button type="button" className="btn btn--line btn--sm" onClick={nb.retry}>
+                  Try again
+                </button>
+              ) : (
+                wider && (
+                  <button type="button" className="btn btn--line btn--sm" onClick={() => store.setRadius(wider)}>
+                    Widen to {wider} km
+                  </button>
+                )
+              )}
+            </div>
+          )}
+        </section>
+      )}
+      {sc.near && picks.length > 0 && (
+        <div className="wrap sp-radius">
+          <RadiusChips />
+        </div>
+      )}
       <section className="wrap sp-deck" ref={ref} aria-live="polite">
         {picks.map((x) => (
-          <article key={x.key + x.place.id} className={`sp-card sp-card--${x.key}`} style={{ '--c1': x.mood.ramp[1], '--c3': x.mood.ramp[3], '--c5': x.mood.ramp[5], '--c6': x.mood.ramp[6], '--ci': x.mood.ink }}>
-            <p className="sp-kind">{x.title}</p>
+          <article key={x.key + x.place.id} className={`sp-card sp-card--${x.key}`}>
             <div className="sp-photo">
               <PlacePlate place={x.place} ramp={x.mood.ramp} sizes="(max-width: 860px) 92vw, 30vw" />
             </div>
             <div className="sp-body">
-              <MoodChip id={x.mood.id} small />
               <h2 className="sp-name">{x.place.name}</h2>
+              <p className="sp-kind">
+                {x.title} · {x.mood.name}
+              </p>
               <p className="sp-sub">
-                {x.place.kind} · {x.place.district} · {priceLabel(x.place.price)}
+                {placeSub(x.place)} · {priceLabel(x.place.price, x.place.estimated)}
               </p>
               <p className="sp-blurb">{x.blurb}</p>
               <p className="sp-why">{whyItFits(x.place, x.mood.target, x.mood).slice(0, 3).join(' · ')}</p>

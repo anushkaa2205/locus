@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
-import { COAST, LAKES, BOUNDS } from '../data/mumbai.js';
+import { BOUNDS } from '../data/cities/index.js';
+import { reliefPalette } from '../lib/theme.js';
 
 const MAXP = 64;
 const W = BOUNDS.x1 - BOUNDS.x0;
@@ -9,7 +10,8 @@ const CX = BOUNDS.x0 + W / 2;
 const CY = BOUNDS.y0 + H / 2;
 export const AMP = 0.46; // world height of a 100% match
 
-function makeMask() {
+// Land mask from a city's geometry (map units): the outline is land, lakes and rivers are water.
+function makeMask({ outline, lakes = [], rivers = [] }) {
   const res = 900;
   const cw = Math.round(res * (W / H));
   const ch = res;
@@ -29,14 +31,23 @@ function makeMask() {
     g.filter = `blur(${blur}px)`;
     g.fillStyle = '#fff';
     g.beginPath();
-    COAST.forEach(([x, y], i) => (i ? g.lineTo(tx(x), ty(y)) : g.moveTo(tx(x), ty(y))));
+    outline.forEach(([x, y], i) => (i ? g.lineTo(tx(x), ty(y)) : g.moveTo(tx(x), ty(y))));
     g.closePath();
     g.fill();
     g.fillStyle = '#000';
-    for (const lk of LAKES) {
+    for (const lk of lakes) {
       g.beginPath();
       g.ellipse(tx(lk.c[0]), ty(lk.c[1]), (lk.rx / W) * cw, (lk.ry / H) * ch, lk.rot, 0, Math.PI * 2);
       g.fill();
+    }
+    g.strokeStyle = '#000';
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    for (const rv of rivers) {
+      g.lineWidth = Math.max(7, ((rv.w * 2) / W) * cw); // rivers drawn wider than life, as on a printed map
+      g.beginPath();
+      rv.pts.forEach(([x, y], i) => (i ? g.lineTo(tx(x), ty(y)) : g.moveTo(tx(x), ty(y))));
+      g.stroke();
     }
     return g.getImageData(0, 0, cw, ch).data;
   };
@@ -93,6 +104,7 @@ const VERT = /* glsl */ `
     vec2 w = m + 0.035*vec2(fbm(m*5.0), fbm(m*5.0 + 9.1));
     float base = (0.02 + 0.07*(0.5 + 0.5*fbm(m*2.6 + 3.0))) * smoothstep(0.45, 1.0, mk.g);
     float hp = 0.0;
+    float hmax = 0.0; // the true highest peak here: smax drifts upward over many places
     float glow = 0.0;
     for(int i=0;i<MAXP;i++){
       if(i>=uCount) break;
@@ -101,12 +113,15 @@ const VERT = /* glsl */ `
       float r = 0.11 + 0.11*pl.z;
       float g = exp(-dot(d,d)/(r*r));
       hp = smax(hp, pl.z*g, 0.09);
+      hmax = max(hmax, pl.z*g);
       glow = max(glow, pl.w * exp(-dot(d,d)/(0.11*0.11)));
     }
-    hp *= smoothstep(0.12, 0.55, mk.g);
+    // keep the smooth blend between peaks, but drop its drift where no peak stands (lakes, rivers)
+    hp = min(hp, hmax * 1.6) * smoothstep(0.12, 0.55, mk.g);
+    hmax *= smoothstep(0.12, 0.55, mk.g);
     float h = smax(base*land, hp, 0.04);
     vH = h;
-    vLand = max(land, smoothstep(0.04, 0.09, hp));
+    vLand = max(land, smoothstep(0.04, 0.09, hmax));
     vShelf = mk.g;
     vGlow = glow;
     vMap = m;
@@ -156,21 +171,23 @@ const FRAG = /* glsl */ `
     land *= mix(1.0, shade, 0.85);
     float c1 = line(vH*10.0, 1.0) * step(0.02, vH);
     float c5 = line(vH*2.0, 2.2) * step(0.02, vH);
-    land = mix(land, uInk, max(c1*0.55, c5*0.85) * vLand);
+    land = mix(land, uInk, max(c1*0.18, c5*0.42) * vLand);
 
     // hatching where a reading is being inspected
     float hatch = line((vMap.x + vMap.y)*90.0, 1.4);
-    land = mix(land, uInk, hatch * smoothstep(0.25, 0.6, vGlow) * 0.6 * uHatch);
+    land = mix(land, uInk, hatch * smoothstep(0.25, 0.6, vGlow) * 0.3 * uHatch);
 
     // sea: deep ground, drifting depth lines off the coast
     float depth = vShelf;
     vec3 sea = mix(uRamp[6], mix(uRamp[6], uRamp[5], 0.55), depth);
     float bath = line(depth*7.0 - uTime*0.035, 1.0) * smoothstep(0.02, 0.3, depth) * (1.0 - vLand);
-    sea = mix(sea, uRamp[4], bath*0.45);
+    sea = mix(sea, uRamp[4], bath*0.35);
+    // inland water (lakes, rivers: deep inside the shelf) reads darker than the low ground around it
+    sea = mix(sea, uRamp[6]*0.72, smoothstep(0.62, 0.9, depth));
 
     vec3 col = mix(sea, land, vLand);
     float coast = line(vLand*1.0 + 0.5, 1.6) * step(0.05, vLand) * step(vLand, 0.95);
-    col = mix(col, uInk, coast*0.9*(1.0 - smoothstep(0.05, 0.1, vH)));
+    col = mix(col, uInk, coast*0.55*(1.0 - smoothstep(0.05, 0.1, vH)));
 
     float dist = length(vWorld - cameraPosition);
     float fog = smoothstep(uFogNear, uFogFar, dist);
@@ -183,7 +200,7 @@ const FRAG = /* glsl */ `
 const hex = (h) => new THREE.Color(h);
 
 export class Relief {
-  constructor(canvas, { places, mood, view = 'hero', reducedMotion = false }) {
+  constructor(canvas, { places, geo, mood, view = 'hero', reducedMotion = false }) {
     this.canvas = canvas;
     this.places = places;
     this.reduced = reducedMotion;
@@ -202,29 +219,30 @@ export class Relief {
     this.target = new THREE.Vector3();
     this.cam = { theta: 0, phi: 0, dist: 0, tx: 0, tz: 0 }; // spherical rig
 
-    const ramp = mood.ramp.map(hex);
+    const pal = reliefPalette(mood);
+    const ramp = pal.ramp.map(hex);
     this.uniforms = {
-      uMask: { value: makeMask() },
+      uMask: { value: makeMask(geo) },
       uPlaces: { value: Array.from({ length: MAXP }, () => new THREE.Vector4()) },
-      uCount: { value: places.length },
+      uCount: { value: Math.min(places.length, MAXP) },
       uAmp: { value: AMP },
       uTime: { value: 0 },
       uCenter: { value: new THREE.Vector2(CX, CY) },
       uBounds: { value: new THREE.Vector4(BOUNDS.x0, BOUNDS.y0, W, H) },
       uRamp: { value: ramp },
-      uInk: { value: hex(mood.ink) },
-      uFog: { value: hex(mood.ramp[6]) },
+      uInk: { value: hex(pal.ink) },
+      uFog: { value: hex(pal.ramp[6]) },
       uFogNear: { value: 4 },
       uFogFar: { value: 9 },
       uHatch: { value: 1 },
     };
     const seg = window.innerWidth < 700 ? [220, 290] : [380, 500];
-    const geo = new THREE.PlaneGeometry(W, H, seg[0], seg[1]);
+    const plane = new THREE.PlaneGeometry(W, H, seg[0], seg[1]);
     const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: this.uniforms });
-    this.mesh = new THREE.Mesh(geo, mat);
+    this.mesh = new THREE.Mesh(plane, mat);
     this.mesh.rotation.x = -Math.PI / 2;
     this.scene.add(this.mesh);
-    this.scene.background = hex(mood.ramp[6]);
+    this.scene.background = hex(pal.ramp[6]);
 
     this.setView(view, true);
     this.pointer = { x: 0, y: 0, sx: 0, sy: 0 };
@@ -316,9 +334,10 @@ export class Relief {
 
   setMood(mood) {
     const from = this.uniforms.uRamp.value.map((c) => c.clone());
-    const to = mood.ramp.map(hex);
+    const pal = reliefPalette(mood);
+    const to = pal.ramp.map(hex);
     const inkFrom = this.uniforms.uInk.value.clone();
-    const inkTo = hex(mood.ink);
+    const inkTo = hex(pal.ink);
     const p = { t: 0 };
     gsap.to(p, {
       t: 1,
@@ -388,7 +407,7 @@ export class Relief {
     if (!this.reduced) this.uniforms.uTime.value = t;
 
     const P = this.uniforms.uPlaces.value;
-    this.state.forEach((s, i) => P[i].set(s.x, s.y, s.z, s.w));
+    this.state.forEach((s, i) => i < MAXP && P[i].set(s.x, s.y, s.z, s.w));
 
     // camera rig with a slow drift and pointer parallax
     const k = 1 - Math.exp(-dt * 3);

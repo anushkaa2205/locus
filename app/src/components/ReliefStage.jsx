@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Relief, webglAvailable } from '../three/Relief.js';
-import { PLACES } from '../data/places.js';
+import { PLACES, cityPlaces } from '../data/places.js';
+import { cityById, DEFAULT_CITY } from '../data/cities/index.js';
 import { rank } from '../lib/match.js';
-import { useMood } from '../state.js';
+import { useMood, useCity } from '../state.js';
 import { prefersReducedMotion } from '../lib/motion.js';
 import FallbackMap from './FallbackMap.jsx';
 
@@ -18,7 +19,8 @@ export default function ReliefStage({
   highlights = null,
   onSelect,
   onReady,
-  places = PLACES,
+  places: placesProp = null,
+  city: cityProp = null,
   matchOverride = null,
   className = '',
   ariaLabel,
@@ -31,8 +33,13 @@ export default function ReliefStage({
   const routeRef = useRef(null);
   const [gl] = useState(() => webglAvailable());
   const { mood, target } = useMood();
+  const current = useCity();
+  // the city drawn: the one asked for, else the one being browsed, else a preview of the first
+  const city = cityProp || current || cityById[DEFAULT_CITY];
+  const all = useMemo(() => cityPlaces(city.id), [city.id]);
+  const places = placesProp || all;
 
-  const ranked = useMemo(() => rank(target, { mood }), [target, mood]);
+  const ranked = useMemo(() => rank(target, { mood, places: all.filter((p) => !p.archived) }), [target, mood, all]);
   const matches = useMemo(() => {
     if (matchOverride) return matchOverride;
     const m = {};
@@ -56,7 +63,7 @@ export default function ReliefStage({
   // create / dispose
   useEffect(() => {
     if (!gl) return;
-    const relief = new Relief(canvasRef.current, { places: PLACES, mood, view, reducedMotion: prefersReducedMotion() });
+    const relief = new Relief(canvasRef.current, { places: all, geo: city.geo, mood, view, reducedMotion: prefersReducedMotion() });
     reliefRef.current = relief;
     const ro = new ResizeObserver(() => relief.resize());
     ro.observe(wrapRef.current);
@@ -70,7 +77,7 @@ export default function ReliefStage({
       reliefRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gl]);
+  }, [gl, city.id]);
 
   useEffect(() => {
     reliefRef.current?.setMood(mood);
@@ -85,7 +92,7 @@ export default function ReliefStage({
     r.setMatches(matches, { order });
     const lead = PLACES.find((q) => q.id === order[0]);
     if (lead && view === 'hero') r.focusHero(lead.x, lead.y);
-  }, [matches, gl]);
+  }, [matches, gl, city.id]);
 
   useEffect(() => {
     const r = reliefRef.current;
@@ -93,7 +100,7 @@ export default function ReliefStage({
     const hl = { ...(highlights || {}) };
     if (selectedId) hl[selectedId] = 1;
     r.setHighlights(hl);
-  }, [highlights, selectedId, gl]);
+  }, [highlights, selectedId, gl, city.id]);
 
   useEffect(() => {
     const r = reliefRef.current;
@@ -173,7 +180,7 @@ export default function ReliefStage({
         if (!off && (!hit || sel)) placed.push(box);
       }
     });
-  }, [shown, gl, selectedId, route]);
+  }, [shown, gl, selectedId, route, city.id]);
 
   // pointer: parallax on hero, pan + zoom on explore
   useEffect(() => {
@@ -214,13 +221,13 @@ export default function ReliefStage({
       window.removeEventListener('pointerup', up);
       el.removeEventListener('wheel', wheel);
     };
-  }, [interactive, gl]);
+  }, [interactive, gl, city.id]);
 
   const top = shown[0];
 
   return (
     <div ref={wrapRef} className={`relief ${interactive ? 'is-interactive' : ''} ${className}`} role="img" aria-label={ariaLabel}>
-      {gl ? <canvas ref={canvasRef} className="relief-canvas" /> : <FallbackMap ranked={shown} />}
+      {gl ? <canvas ref={canvasRef} className="relief-canvas" /> : <FallbackMap ranked={shown} outline={city.geo.outline} />}
       {gl && (
         <div className="markers">
           {route && (

@@ -1,0 +1,398 @@
+{
+  "schemaVersion": 2,
+  "name": "LOCUS",
+  "extensions": {
+    "colorMeta": {
+      "atmos-violet": {
+        "displayName": "Atmospheric Violet",
+        "role": "The only interactive accent: primary buttons, focus, selected and active states, route, selected pin.",
+        "tonalRamp": [
+          "#1E1A33",
+          "#2E2850",
+          "#463C7A",
+          "#6A5BB8",
+          "#8F7EE0",
+          "#A99AEF",
+          "#C9BFF6",
+          "#E9E5FC"
+        ]
+      },
+      "atmos-violet-lift": {
+        "displayName": "Violet Lift",
+        "role": "Hover state of the primary button.",
+        "tonalRamp": [
+          "#1E1A33",
+          "#2E2850",
+          "#463C7A",
+          "#6A5BB8",
+          "#8F7EE0",
+          "#A99AEF",
+          "#C9BFF6",
+          "#E9E5FC"
+        ]
+      },
+      "violet-wash": {
+        "displayName": "Violet Wash",
+        "role": "Tinted fill behind a selected key, chip, segment or row, paired with a 1px violet inset ring.",
+        "tonalRamp": [
+          "#1E1A33",
+          "#2E2850",
+          "#463C7A",
+          "#6A5BB8",
+          "#8F7EE0",
+          "#A99AEF",
+          "#C9BFF6",
+          "#E9E5FC"
+        ]
+      },
+      "sage": {
+        "displayName": "Sage",
+        "role": "Nature and positive state: success text, verified line, OK pills, hidden-gem badges.",
+        "tonalRamp": [
+          "#18201B",
+          "#24302A",
+          "#3A4A40",
+          "#5A6F62",
+          "#829A8B",
+          "#9DB4A6",
+          "#B7CFC0",
+          "#D9E5DD"
+        ]
+      },
+      "sage-light": {
+        "displayName": "Sage Light",
+        "role": "Text on sage-wash status pills.",
+        "tonalRamp": [
+          "#18201B",
+          "#24302A",
+          "#3A4A40",
+          "#5A6F62",
+          "#829A8B",
+          "#9DB4A6",
+          "#B7CFC0",
+          "#D9E5DD"
+        ]
+      },
+      "night-deep": {
+        "displayName": "Night Deep",
+        "role": "Deepest shade: cover, relief scene, closing band, footer, photo gradients.",
+        "tonalRamp": [
+          "#0B0C10",
+          "#111318",
+          "#171B22",
+          "#1D222B",
+          "#262B36",
+          "#3A404D",
+          "#A8A8AD",
+          "#F1EEE6"
+        ]
+      },
+      "obsidian": {
+        "displayName": "Obsidian",
+        "role": "Page ground, app bars, panels; text on violet.",
+        "tonalRamp": [
+          "#0B0C10",
+          "#111318",
+          "#171B22",
+          "#1D222B",
+          "#262B36",
+          "#3A404D",
+          "#A8A8AD",
+          "#F1EEE6"
+        ]
+      },
+      "sheet-low": {
+        "displayName": "Sheet Low",
+        "role": "Quieter admin ground and stop rows.",
+        "tonalRamp": [
+          "#0B0C10",
+          "#111318",
+          "#171B22",
+          "#1D222B",
+          "#262B36",
+          "#3A404D",
+          "#A8A8AD",
+          "#F1EEE6"
+        ]
+      },
+      "sheet": {
+        "displayName": "Sheet",
+        "role": "Elevated surface: cards, inputs, ask bar, menus, toasts.",
+        "tonalRamp": [
+          "#0B0C10",
+          "#111318",
+          "#171B22",
+          "#1D222B",
+          "#262B36",
+          "#3A404D",
+          "#A8A8AD",
+          "#F1EEE6"
+        ]
+      },
+      "sheet-mid": {
+        "displayName": "Sheet Mid",
+        "role": "Done-stops and contour fills.",
+        "tonalRamp": [
+          "#0B0C10",
+          "#111318",
+          "#171B22",
+          "#1D222B",
+          "#262B36",
+          "#3A404D",
+          "#A8A8AD",
+          "#F1EEE6"
+        ]
+      },
+      "warm-ivory": {
+        "displayName": "Warm Ivory",
+        "role": "All primary text, icon strokes, relief route, rank numerals.",
+        "tonalRamp": [
+          "#0B0C10",
+          "#111318",
+          "#171B22",
+          "#1D222B",
+          "#262B36",
+          "#3A404D",
+          "#A8A8AD",
+          "#F1EEE6"
+        ]
+      },
+      "muted-grey": {
+        "displayName": "Muted Grey",
+        "role": "Secondary text, codes, metadata, inactive bottom-nav items.",
+        "tonalRamp": [
+          "#0B0C10",
+          "#111318",
+          "#171B22",
+          "#1D222B",
+          "#262B36",
+          "#3A404D",
+          "#A8A8AD",
+          "#F1EEE6"
+        ]
+      },
+      "keyline": {
+        "displayName": "Keyline",
+        "role": "Hairline rules and borders, ivory at 12%.",
+        "tonalRamp": [
+          "#0B0C10",
+          "#111318",
+          "#171B22",
+          "#1D222B",
+          "#262B36",
+          "#3A404D",
+          "#A8A8AD",
+          "#F1EEE6"
+        ]
+      },
+      "keyline-strong": {
+        "displayName": "Keyline Strong",
+        "role": "Stronger borders, ivory at 22%.",
+        "tonalRamp": [
+          "#0B0C10",
+          "#111318",
+          "#171B22",
+          "#1D222B",
+          "#262B36",
+          "#3A404D",
+          "#A8A8AD",
+          "#F1EEE6"
+        ]
+      },
+      "status-amber": {
+        "displayName": "Status Amber",
+        "role": "Pending, in admin and moderation pills only.",
+        "tonalRamp": [
+          "#2A2214",
+          "#4A3B1F",
+          "#7A6230",
+          "#B08E4E",
+          "#D4AC66",
+          "#E8C27A",
+          "#F1D7A6",
+          "#F9EDD6"
+        ]
+      },
+      "status-coral": {
+        "displayName": "Status Coral",
+        "role": "Hidden or flagged, in admin pills; also the landing \"Pick a city first\" hint.",
+        "tonalRamp": [
+          "#2C1A18",
+          "#4D2B27",
+          "#7E4740",
+          "#B4675E",
+          "#D9857B",
+          "#F0A39A",
+          "#F4B8A8",
+          "#FBE1DC"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "purpose": "Cover headline and closing line; one italic word per headline."
+      },
+      "headline": {
+        "purpose": "Page heads, place names, trail and collection titles."
+      },
+      "section": {
+        "purpose": "Landing section heads."
+      },
+      "title": {
+        "purpose": "Card, tile, trail and collection names."
+      },
+      "subtitle-italic": {
+        "purpose": "Place notes, trail summaries, mood taglines, quotes, ask examples."
+      },
+      "body": {
+        "purpose": "Running text and ledes."
+      },
+      "label": {
+        "purpose": "Codes and captions below headings, fact terms, table heads, sheet line."
+      },
+      "score": {
+        "purpose": "Match percentages, counts and ranks in lists, always tabular Inter."
+      }
+    },
+    "shadows": {
+      "sheet-float": "0 24px 48px -20px rgb(0 0 0 / 0.7), 0 2px 8px -2px rgb(0 0 0 / 0.5)",
+      "soft-sheet": "0 1px 0 rgb(255 255 255 / 0.03) inset, 0 18px 40px -22px rgb(0 0 0 / 0.75)",
+      "hover-lift": "0 12px 26px -14px rgb(0 0 0 / 0.8)",
+      "primary-glow": "0 14px 30px -14px color-mix(in srgb, #A99AEF 55%, transparent)",
+      "selected-ring": "0 0 0 2px #111318, 0 0 0 3.5px #A99AEF, 0 24px 44px -20px rgb(0 0 0 / 0.9)",
+      "selected-pin-glow": "0 0 0 4px color-mix(in srgb, #A99AEF 30%, transparent)"
+    },
+    "motion": {
+      "ease": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "ease-io": "cubic-bezier(0.65, 0, 0.35, 1)",
+      "state": "0.2s to 0.35s",
+      "entrance": "0.45s to 0.6s",
+      "image-zoom": "0.8s to 1.1s",
+      "mood-repaint": "1.2s",
+      "cover-crossfade": "2.2s on a 7s cycle",
+      "view-transition": "0.28s out, 0.5s in, 0.6s place-photo morph",
+      "reduced-motion": "every transition, animation and view transition cut"
+    },
+    "breakpoints": {
+      "sm": "520px",
+      "md": "700px",
+      "lg": "860px",
+      "xl": "960px",
+      "xxl": "1100px"
+    }
+  },
+  "components": {
+    "ds-button-primary": {
+      "background": "var(--accent)",
+      "color": "var(--on-accent)",
+      "radius": "999px",
+      "height": "52px",
+      "padding": "0 26px"
+    },
+    "ds-button-line": {
+      "background": "color-mix(in srgb, var(--elev) 60%, transparent)",
+      "color": "var(--ink)",
+      "border": "1.5px solid var(--rule-2)",
+      "radius": "999px",
+      "height": "52px"
+    },
+    "ds-chip": {
+      "background": "color-mix(in srgb, var(--elev) 70%, transparent)",
+      "color": "var(--ink)",
+      "radius": "999px",
+      "height": "40px",
+      "selected": "var(--accent-soft) with a 1px var(--accent) ring"
+    },
+    "ds-mood-key": {
+      "background": "color-mix(in srgb, var(--r6) 60%, transparent)",
+      "radius": "999px",
+      "height": "48px",
+      "swatch": "34px, three bands var(--r1..r3)"
+    },
+    "ds-ask-bar": {
+      "background": "var(--elev)",
+      "radius": "999px",
+      "focus": "var(--accent) border plus a 3 to 4px var(--accent-soft) ring",
+      "city": "CityCombo sits at the left of the bar"
+    },
+    "ds-city-combo": {
+      "role": "combobox with listbox",
+      "option": "name, state, tabular place count",
+      "footer": "More cities soon (not selectable)",
+      "popover": "var(--elev), 16px radius, sheet-float shadow"
+    },
+    "ds-city-switch": {
+      "placement": "beside the brand in the header",
+      "content": "city name plus chevron",
+      "opens": "ds-city-combo list as a popover dialog"
+    },
+    "ds-input": {
+      "background": "var(--elev)",
+      "border": "1px solid var(--rule-2)",
+      "radius": "12px",
+      "height": "48px"
+    },
+    "ds-card": {
+      "background": "var(--elev)",
+      "border": "1px solid var(--rule)",
+      "radius": "22px",
+      "padding": "var(--s5)"
+    },
+    "ds-place-tile": {
+      "photoRatio": "4 / 3.4",
+      "radius": "16px",
+      "rank": "Playfair italic numeral",
+      "score": "Inter, var(--r1), 3px var(--r2) underline"
+    },
+    "ds-header-nav": {
+      "background": "color-mix(in srgb, #111318 86%, transparent)",
+      "height": "68px",
+      "active": "bold with a var(--accent) underline"
+    },
+    "ds-status-pill": {
+      "radius": "999px",
+      "padding": "3px 10px",
+      "ok": "sage-light on 18% sage",
+      "pending": "status-amber on 14% amber",
+      "flagged": "status-coral on 14% coral"
+    }
+  },
+  "narrative": {
+    "northStar": "The Night Survey Atlas",
+    "overview": "A field atlas of a city opened after dark, one sheet per city (Mumbai, Delhi, Bengaluru, Kolkata). Obsidian sheets ruled with ivory keylines; places are numbered plates with grid codes; moods are sheets; trails are surveyed traverses. Violet marks what can be acted on; the mood hue lives only in data.",
+    "keyCharacteristics": [
+      "Dark-first: obsidian ground, ivory text, keylines at 12 to 24% ivory.",
+      "One interactive accent (violet); mood hue confined to data.",
+      "Playfair headings with italic subtitles; Inter body; codes below headings.",
+      "Full-bleed photography as plates, credits on /credits.",
+      "Pill controls, sheets rounded 14 to 22px, 2px hover lift.",
+      "City first: pick a city, then a mood."
+    ],
+    "rules": [
+      "The One Violet Rule",
+      "The Data-Only Hue Rule",
+      "The Keyline Rule",
+      "The Caption-Below Rule",
+      "The Numbers-Are-Inter Rule",
+      "The Lift-On-Answer Rule"
+    ],
+    "dos": [
+      "Keep violet for action alone.",
+      "Let the mood colour only data.",
+      "Put codes and captions below the heading.",
+      "Run photographs full-bleed, darkened with an obsidian gradient.",
+      "Credit photographs on /credits.",
+      "Disclose stand-in photos with a Pictured line.",
+      "Use expo-out easing; cut motion under reduced motion.",
+      "Keep touch targets at 44px or more."
+    ],
+    "donts": [
+      "No label, kicker or eyebrow above a heading.",
+      "No captions or credits on images.",
+      "No mood hue on grounds, headers, nav or text.",
+      "No second interactive accent.",
+      "No scores or counts in the serif.",
+      "Nothing bounces or overshoots."
+    ]
+  }
+}

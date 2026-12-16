@@ -2,24 +2,34 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Page } from '../components/Shell.jsx';
 import MoodCards from '../components/MoodCards.jsx';
-import { PlaceTile, Atmosphere, Empty, MoodChip } from '../components/PlaceBits.jsx';
+import { PlaceTile, Atmosphere, Empty, MoodChip, markMorph } from '../components/PlaceBits.jsx';
 import { FilterFields, NO_FILTERS, applyFilters, activeCount } from '../components/Filters.jsx';
 import { Arrow, Search, Spark, MapIcon, Close } from '../components/Icons.jsx';
 import { moodById, moodName } from '../data/moods.js';
-import { placeById } from '../data/places.js';
-import { rank, whyItFits, parseRequest, rankRequest, describeTarget } from '../lib/match.js';
-import { store, useMe, useMood, useMyData, useStore } from '../state.js';
+import { placeById, moodPhoto } from '../data/places.js';
+import { NeedScope, RadiusChips } from '../components/CityPicker.jsx';
+import { rank, whyItFits, parseRequest, rankRequest, describeTarget, byDistance, fmtKm } from '../lib/match.js';
+import { RADII, useNearby } from '../lib/nearby.js';
+import { store, useMe, useMood, useMyData, useStore, useScope } from '../state.js';
 
-const EXAMPLES = ['Somewhere outdoors, peaceful and not too crowded', 'Around people, but nobody talks to me', 'A bright place to work near Fort', 'Cheap food and a lively crowd tonight'];
+const examplesFor = (city) => [
+  'Somewhere outdoors, peaceful and not too crowded',
+  'Around people, but nobody talks to me',
+  city ? `A bright place to work near ${city.districts[city.hub]?.name || city.name}` : 'A bright place to work nearby',
+  'Cheap food and a lively crowd tonight',
+];
 
-function greeting(user) {
+function greeting(user, city) {
   const h = new Date().getHours();
   const part = h < 5 ? 'Late night' : h < 12 ? 'Morning' : h < 17 ? 'Afternoon' : 'Evening';
-  return user ? `${part}, ${user.name.split(' ')[0]}.` : `${part} in Mumbai.`;
+  return user ? `${part}, ${user.name.split(' ')[0]}.` : city ? `${part} in ${city.name}.` : `${part} near you.`;
 }
 
 export default function Discover() {
   const user = useMe();
+  const sc = useScope();
+  const city = sc.near ? null : sc.city;
+  const nb = useNearby(sc.here, sc.radiusKm);
   const { mood, target } = useMood();
   const data = useMyData();
   const collections = useStore((s) => s.collections);
@@ -31,14 +41,18 @@ export default function Discover() {
   useStore((s) => s.placesVersion);
 
   useEffect(() => {
+    if (req?.city) store.setCity(req.city);
+    else if (req?.nearMe) store.setNear();
     if (req) store.setTarget(req.target);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const ask = (text) => {
     const t = text.trim();
-    if (!t) return;
+    if (!t) return document.querySelector('.disc-moods')?.scrollIntoView({ behavior: 'smooth' });
     const r = parseRequest(t, mood);
+    if (r.city) store.setCity(r.city); // "quiet places in Delhi" moves to Delhi
+    else if (r.nearMe) store.setNear(); // "quiet places near me" looks around you
     setReq(r);
     setQ(t);
     store.setMood(r.mood.id, { log: true, query: t });
@@ -53,23 +67,36 @@ export default function Discover() {
   };
 
   const ranked = useMemo(() => {
-    const base = req ? rankRequest(req) : rank(target, { mood });
+    if (sc.near) {
+      if (!sc.here) return [];
+      const base = req ? rankRequest(req, nb.places) : rank(target, { mood, places: nb.places });
+      return applyFilters(byDistance(base, sc.here, sc.radiusKm), filters);
+    }
+    if (!city) return [];
+    const base = req ? rankRequest({ ...req, cityId: city.id }) : rank(target, { mood });
     return applyFilters(base, filters);
-  }, [req, target, mood, filters]);
+  }, [req, target, mood, filters, city, sc.near, sc.here, sc.radiusKm, nb.places]);
   const top = ranked.slice(0, 9);
   const words = describeTarget(target);
-  const recent = (data.history || []).map((h) => placeById[h.placeId]).filter((p) => p && !p.archived).slice(0, 4);
-  const moodCols = collections.filter((c) => c.public && c.mood === mood.id).slice(0, 3);
+  const recent = (data.history || []).map((h) => placeById[h.placeId]).filter((p) => p && !p.archived && (sc.near || p.cityId === city?.id)).slice(0, 4);
+  const moodCols = collections.filter((c) => c.public && c.mood === mood.id && (sc.near || placeById[c.places[0]]?.cityId === city?.id)).slice(0, 3);
   const n = activeCount(filters);
+  if (sc.near ? !sc.here : !city) return <NeedScope title="Discover" what="places that fit your mood" />;
+  const shown = city || sc.standing;
+  const EXAMPLES = examplesFor(shown);
+  const photo = moodPhoto(mood, shown?.id || null);
+  const loading = sc.near && nb.status === 'loading';
+  const wider = RADII.find((r) => r > sc.radiusKm);
 
   return (
     <Page title="Discover" className="discover">
       <section className="disc-hero">
+        <img key={photo} className="disc-hero-img" src={`/photos/${photo}.jpg`} alt="" decoding="async" />
         <div className="wrap">
-          <p className="kicker">{greeting(user)}</p>
           <h1 className="display disc-h">
             What are you in the <em className="serif-em">mood</em> for?
           </h1>
+          <p className="phead-code disc-greet">{greeting(user, shown)}</p>
           <form
             className="ask"
             role="search"
@@ -82,13 +109,13 @@ export default function Discover() {
             <label htmlFor="ask" className="sr-only">
               Describe the experience you want
             </label>
-            <input id="ask" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Describe how you want to feel… e.g. somewhere outdoors, peaceful and not too crowded" maxLength={200} autoComplete="off" />
+            <input id="ask" value={q} onChange={(e) => setQ(e.target.value)} placeholder="How do you want to feel? e.g. outdoors and quiet" maxLength={200} autoComplete="off" />
             {req && (
               <button type="button" className="icon-btn" onClick={clearAsk} aria-label="Clear the description">
                 <Close width={20} height={20} />
               </button>
             )}
-            <button type="submit" className="btn btn--ink" disabled={!q.trim()}>
+            <button type="submit" className="btn btn--ink">
               Find it <Arrow width={18} height={18} />
             </button>
           </form>
@@ -143,16 +170,20 @@ export default function Discover() {
       <section className="disc-results">
         <div className="wrap disc-grid">
           <aside className="translate-card" aria-labelledby="tr-h">
-            <p className="label">The translation</p>
             <h2 id="tr-h" className="translate-card-h display">
               {req ? 'Your words' : mood.name}
             </h2>
+            <p className="label">How LOCUS reads it</p>
             <p className="translate-card-line">{req ? `“${req.heard.length ? q : q}”` : mood.line}</p>
             <p className="translate-card-say">
               becomes <strong>{words.map((w) => w.word.toLowerCase()).join(' · ')}</strong>
             </p>
             <Atmosphere attrs={target} />
-            <p className="hint">Places are ranked by how close their curated atmosphere sits to these readings, then nudged by activities that suit {moodName(req?.mood.id || mood.id)}.</p>
+            <p className="hint">
+              {sc.near
+                ? "Places are ranked by how close their atmosphere sits to these readings, then by distance. For places found on OpenStreetMap the readings are estimated from the kind of place; LOCUS's own venues are curated."
+                : `Places are ranked by how close their curated atmosphere sits to these readings, then nudged by activities that suit ${moodName(req?.mood.id || mood.id)}.`}
+            </p>
             <div className="translate-actions">
               <button type="button" className="btn btn--line btn--sm" aria-expanded={showFilters} onClick={() => setShowFilters((s) => !s)}>
                 Refine{n ? ` · ${n}` : ''}
@@ -176,13 +207,42 @@ export default function Discover() {
           <div>
             <div className="row-head">
               <h2 className="h3">
-                Recommended for you <span className="count">{ranked.length} matches</span>
+                {sc.near ? `Within ${sc.radiusKm} km of you` : 'Recommended for you'} <span className="count">{loading ? 'looking…' : `${ranked.length} matches`}</span>
               </h2>
+              {sc.near && <RadiusChips />}
             </div>
-            {top.length === 0 ? (
-              <Empty title="Nothing fits all of that." action={<button type="button" className="btn btn--line btn--sm" onClick={() => setFilters(NO_FILTERS)}>Clear filters</button>}>
-                Loosen a filter or widen the distance; LOCUS only lists places it has curated.
-              </Empty>
+            {sc.near && nb.status === 'error' && (
+              <p className="hint hint--err" role="alert">
+                OpenStreetMap did not answer just now{ranked.length ? ', so only LOCUS venues are shown' : ''}.{' '}
+                <button type="button" className="link-btn" onClick={nb.retry}>
+                  Try again
+                </button>
+              </p>
+            )}
+            {loading && !top.length ? (
+              <div className="near-loading" role="status">
+                <span className="near-ping" aria-hidden="true" />
+                Looking around you…
+              </div>
+            ) : top.length === 0 ? (
+              sc.near && activeCount(filters) === 0 ? (
+                <Empty
+                  title={`Nothing named within ${sc.radiusKm} km.`}
+                  action={
+                    wider && (
+                      <button type="button" className="btn btn--line btn--sm" onClick={() => store.setRadius(wider)}>
+                        Widen to {wider} km
+                      </button>
+                    )
+                  }
+                >
+                  OpenStreetMap lists none of the parks, cafés, libraries or other places LOCUS looks for this close. Widen the circle, or pick a city from the top of the page.
+                </Empty>
+              ) : (
+                <Empty title="Nothing fits all of that." action={<button type="button" className="btn btn--line btn--sm" onClick={() => setFilters(NO_FILTERS)}>Clear filters</button>}>
+                  {sc.near ? 'Loosen a filter or widen the circle.' : 'Loosen a filter or widen the distance; LOCUS only lists places it has curated.'}
+                </Empty>
+              )
             ) : (
               <>
                 <TopPick r={top[0]} target={target} mood={req?.mood || mood} />
@@ -191,6 +251,7 @@ export default function Discover() {
                     <PlaceTile key={r.place.id} place={r.place} match={r.match} why={whyItFits(r.place, target, req?.mood || mood)} distance={r.distance} rank={i + 2} />
                   ))}
                 </div>
+                {sc.near && <p className="osm-note">Places © OpenStreetMap contributors. Their readings are estimated from the kind of place, not measured.</p>}
               </>
             )}
           </div>
@@ -249,17 +310,21 @@ function TopPick({ r, target, mood }) {
   const why = whyItFits(r.place, target, mood);
   const m = moodById[mood.id];
   return (
-    <Link to={`/places/${r.place.id}`} className="toppick">
+    <Link to={`/places/${r.place.id}`} className="toppick" viewTransition onClick={markMorph}>
       <span className="toppick-photo">
-        {r.place.photo ? <img src={r.place.photo} alt={`${r.place.name}, ${r.place.district}`} /> : <span className="plate-swatch" />}
+        {r.place.photo ? <img src={r.place.photo} alt={`Photograph: ${r.place.photoSubject}`} /> : <span className="plate-swatch" />}
       </span>
       <span className="toppick-body">
-        <span className="label">Best match · {Math.round(r.match * 100)}%</span>
         <span className="toppick-name display">{r.place.name}</span>
-        <span className="toppick-sub">
-          {r.place.kind} · {r.place.district}
+        <span className="toppick-score" style={{ '--m': r.match }}>
+          <strong>{Math.round(r.match * 100)}%</strong> best match
         </span>
-        <span className="toppick-note">“{r.place.note}”</span>
+        <span className="toppick-sub">
+          {r.place.kind}
+          {r.place.district ? ` · ${r.place.district}` : ''}
+          {r.distance != null ? ` · ${fmtKm(r.distance)}` : ''}
+        </span>
+        {r.place.note && <span className="toppick-note">{r.place.estimated ? r.place.note : `“${r.place.note}”`}</span>}
         <span className="toppick-why">
           <strong>Why LOCUS recommends it:</strong> {why.length ? `${why.join(', ').toLowerCase()}.` : `its readings sit close to ${m.name}.`}
         </span>

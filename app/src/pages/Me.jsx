@@ -8,10 +8,11 @@ import { CollectionCard, NewCollection } from './Collections.jsx';
 import { TrailCard } from './Trails.jsx';
 import { Plus } from '../components/Icons.jsx';
 import { moodById } from '../data/moods.js';
-import { placeById, DISTRICTS } from '../data/places.js';
+import { placeById } from '../data/places.js';
 import { matchScore } from '../lib/match.js';
 import { store, useMe, useMood, useMyData, useStore, allTrails } from '../state.js';
 import { toast } from '../lib/toast.js';
+import { DistrictOptions } from '../components/CityPicker.jsx';
 
 const TABS = [
   ['/me/saved', 'Saved places'],
@@ -285,11 +286,7 @@ export function Settings() {
             <span className="label">Home neighbourhood</span>
             <select className="sel" value={home} onChange={(e) => setHome(e.target.value)}>
               <option value="">Not set</option>
-              {Object.entries(DISTRICTS).map(([k, d]) => (
-                <option key={k} value={k}>
-                  {d.name}
-                </option>
-              ))}
+              <DistrictOptions />
             </select>
           </label>
           <label className="field">

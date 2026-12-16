@@ -193,10 +193,10 @@ export function CollectionDetail() {
         {cover?.photo && <img className="cold-cover" src={cover.photo} alt="" />}
         <div className="cold-shade" aria-hidden="true" />
         <div className="wrap cold-inner">
-          <p className="kicker kicker--light">
+          <h1 className="display cold-h">{c.name}</h1>
+          <p className="kicker">
             <MoodChip id={c.mood} /> {c.public ? 'Public collection' : 'Private collection'}
           </p>
-          <h1 className="display cold-h">{c.name}</h1>
           {c.description && <p className="cold-desc serif-em">{c.description}</p>}
           <p className="cold-by">
             {owner && (

@@ -45,8 +45,8 @@ export default function Profile() {
         <div className="wrap prof-inner">
           <Avatar user={user} size={96} />
           <div>
-            <p className="kicker kicker--light">@{user.handle}{user.role === 'admin' ? ' · LOCUS team' : ''}</p>
             <h1 className="display prof-h">{user.name}</h1>
+            <p className="kicker">@{user.handle}{user.role === 'admin' ? ' · LOCUS team' : ''}</p>
             {user.bio && <p className="prof-bio serif-em">{user.bio}</p>}
             <div className="chip-row">
               {fav.map((f) => (
@@ -73,7 +73,7 @@ export default function Profile() {
             </div>
           </dl>
           {isMe && (
-            <Link to="/me/settings" className="btn btn--pale btn--sm prof-edit">
+            <Link to="/me/settings" className="btn btn--ink btn--sm prof-edit">
               Edit profile
             </Link>
           )}

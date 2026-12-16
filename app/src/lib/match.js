@@ -1,5 +1,6 @@
 import { ATTRS, MOODS, moodById, band, attrByKey } from '../data/moods.js';
-import { PLACES, livePlaces, RHYTHMS, SLOTS, DISTRICTS } from '../data/places.js';
+import { PLACES, livePlaces, RHYTHMS, SLOTS, districtsOf, currentCityId, EXTERNAL } from '../data/places.js';
+import { cityById, cityInText, inCity as inCityBox } from '../data/cities/index.js';
 
 /* ───────────── Matching ───────────── */
 
@@ -18,6 +19,9 @@ export function matchScore(place, target, mood) {
 }
 
 export function rank(target, { mood, places } = {}) {
+  return rankAll(target, { mood, places });
+}
+function rankAll(target, { mood, places } = {}) {
   return (places || livePlaces()).map((p) => ({ place: p, match: matchScore(p, target, mood) })).sort((a, b) => b.match - a.match);
 }
 
@@ -58,7 +62,9 @@ export function suitableMoods(place, n = 3) {
 }
 
 export function similarPlaces(place, n = 4) {
-  return livePlaces()
+  // a place found near the visitor is compared with the others found around it
+  const pool = place.cityId ? livePlaces(place.cityId) : [...Object.values(EXTERNAL), ...PLACES.filter((p) => !p.archived)].filter((p) => km(place, p) <= 3);
+  return pool
     .filter((p) => p.id !== place.id)
     .map((p) => ({ place: p, match: matchScore(p, place.attrs) }))
     .sort((a, b) => b.match - a.match)
@@ -98,6 +104,18 @@ export function seasonalNote(place) {
   return { monsoon: 'June to September: a dry refuge on wet days, and busier for it.', winter: 'November to February: the windows open and the fans go off.' };
 }
 
+/* ───────────── Near me ───────────── */
+
+// Mood first, distance second: a place at the edge of the circle gives up 8 points.
+export function byDistance(list, here, radiusKm) {
+  return list
+    .map((r) => {
+      const d = km(here, r.place);
+      return { ...r, distance: d, match: Math.max(0, r.match - 0.08 * Math.min(1, d / radiusKm)) };
+    })
+    .sort((a, b) => b.match - a.match);
+}
+
 /* ───────────── Distance ───────────── */
 
 export function km(a, b) {
@@ -109,14 +127,16 @@ export function km(a, b) {
 }
 export const fmtKm = (d) => (d < 1 ? `${Math.round(d * 1000 / 50) * 50} m` : `${d.toFixed(d < 10 ? 1 : 0)} km`);
 
-// Start points users can pick when they don't share their location.
-export const ORIGINS = Object.entries(DISTRICTS).map(([code, d]) => {
-  const ps = PLACES.filter((p) => p.districtCode === code);
-  const lat = ps.reduce((s, p) => s + p.lat, 0) / Math.max(1, ps.length);
-  const lon = ps.reduce((s, p) => s + p.lon, 0) / Math.max(1, ps.length);
-  return { code, name: d.name, lat, lon };
-});
-export const inMumbai = ({ lat, lon }) => lat > 18.88 && lat < 19.3 && lon > 72.77 && lon < 73.0;
+// Start points users can pick when they don't share their location: each neighbourhood's
+// centre, in the current city (or a given one).
+export const originsOf = (cityId = currentCityId()) =>
+  Object.entries(districtsOf(cityId)).map(([code, d]) => {
+    const ps = PLACES.filter((p) => p.districtCode === code);
+    const lat = ps.reduce((s, p) => s + p.lat, 0) / Math.max(1, ps.length);
+    const lon = ps.reduce((s, p) => s + p.lon, 0) / Math.max(1, ps.length);
+    return { code, name: d.name, lat, lon };
+  });
+export const inCity = (cityId, pt) => !!cityById[cityId] && inCityBox(cityById[cityId], pt);
 
 export const directionsUrl = (p) => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`;
 
@@ -195,17 +215,25 @@ export function parseRequest(text, baseMood) {
     heard.push(b.say);
     break;
   }
-  const near = Object.entries(DISTRICTS).find(([, d]) => t.includes(d.name.toLowerCase().split(' ')[0]));
+  // a city named in the words wins over the current one ("quiet places in Delhi")
+  const named = cityInText(t);
+  const cityId = named?.id || currentCityId();
+  if (named) heard.push(`in ${named.name}`);
+  // "near me", "nearby", "around here": look around the visitor instead of in a city
+  const nearMe = !named && /\b(near me|nearby|near by|around here|around me|close by|close to me|walking distance)\b/.test(t);
+  if (nearMe) heard.push('near you');
+  const near = Object.entries(districtsOf(cityId)).find(([, d]) => t.includes(d.name.toLowerCase().split(' ')[0]));
   if (near) heard.push(`near ${near[1].name}`);
-  return { mood, target, activities: [...acts], gem, budget, near: near?.[0] || null, heard, understood: heard.length > 0 || bestHits > 0 };
+  return { mood, target, activities: [...acts], gem, budget, cityId, city: named?.id || null, nearMe, near: nearMe ? null : near?.[0] || null, heard, understood: heard.length > 0 || bestHits > 0 };
 }
 
-export function rankRequest(req) {
+// places: rank these instead of a city's (the "near me" list).
+export function rankRequest(req, places) {
   const m = { ...req.mood, tags: [...new Set([...req.mood.tags, ...req.activities])], gemBias: req.gem ? 0.2 : req.mood.gemBias };
-  let list = rank(req.target, { mood: m });
+  let list = rank(req.target, { mood: m, places: places || livePlaces(req.cityId || currentCityId()) });
   if (req.budget != null) list = list.filter((r) => r.place.price <= req.budget);
-  if (req.near) {
-    const o = ORIGINS.find((x) => x.code === req.near);
+  if (req.near && !places) {
+    const o = originsOf(req.cityId || currentCityId()).find((x) => x.code === req.near);
     list = list.map((r) => ({ ...r, match: Math.max(0, r.match - Math.max(0, km(o, r.place) - 3) * 0.03) })).sort((a, b) => b.match - a.match);
   }
   return list;
@@ -217,7 +245,8 @@ export function describeTarget(target) {
 
 /* ───────────── Surprise me (PRD 5.10) ───────────── */
 
-export function surprise({ favMoods = [], history = [], seed = Math.random() } = {}) {
+export function surprise({ favMoods = [], history = [], seed = Math.random(), places } = {}) {
+  const rank = (t, o = {}) => rankAll(t, { ...o, places: places || o.places });
   const rnd = mulberry(Math.floor(seed * 1e9));
   const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
   const seen = new Set(history);

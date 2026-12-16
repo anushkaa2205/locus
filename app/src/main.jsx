@@ -1,9 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource-variable/anybody/standard.css';
-import '@fontsource-variable/anybody/standard-italic.css';
-import '@fontsource-variable/archivo/standard.css';
-import '@fontsource-variable/fraunces/opsz-italic.css';
+import '@fontsource-variable/playfair-display/wght.css';
+import '@fontsource-variable/playfair-display/wght-italic.css';
+import '@fontsource-variable/inter/wght.css';
 import './styles.css';
 import './pages.css';
 import gsap from 'gsap';

@@ -32,10 +32,12 @@ Search and map apps rank places by category, distance and rating. LOCUS ranks by
 
 ## Capabilities and Constraints
 
-- This is a student / portfolio project, not a live product. There is no backend, real user base, or live data.
-- All places, people, reviews and numbers are placeholder content and must read as illustrative, never as real claims.
+- This is a student / portfolio project, not a live product. There is no backend or real user base.
+- The core flow starts where the person is: say a mood, and LOCUS ranks real places around them, anywhere, from OpenStreetMap. Their mood readings are estimated from the kind of place and must always be labelled as estimates. Limiting the search to one of the four curated cities stays one tap away.
+- The curated venues, people, reviews and numbers in the four cities are placeholder content and must read as illustrative, never as real claims.
+- A position is rounded to about 100 m, kept for the browser session only and sent only to OpenStreetMap's Overpass service.
 - First deliverables: a landing page and a working core app screen sharing one design system.
-- Open: the city or cities the content is set in, and real map tiles versus a stylised map.
+- Settled: real map tiles for Street view and near mode; the stylised relief for the four curated cities.
 
 ## Brand Commitments
 

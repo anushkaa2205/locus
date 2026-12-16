@@ -3,13 +3,15 @@ import { Link, useParams } from 'react-router-dom';
 import { Page } from '../components/Shell.jsx';
 import StreetMap from '../components/StreetMap.jsx';
 import { Fingerprint } from '../components/Visuals.jsx';
-import { SaveButton, CollectPicker, Atmosphere, Rhythm, Verified, MoodChip, PlaceTile, Empty } from '../components/PlaceBits.jsx';
+import { SaveButton, CollectPicker, Atmosphere, Rhythm, Verified, MoodChip, PlaceTile, Empty, EstimateNote } from '../components/PlaceBits.jsx';
 import { ExperienceCard, ExperienceForm, isRecent, RECENT_DAYS } from '../components/Experience.jsx';
 import { Arrow, Check, Gem, Pin, Share, Clock } from '../components/Icons.jsx';
 import { band, moodById } from '../data/moods.js';
 import { placeById, priceLabel, RHYTHMS } from '../data/places.js';
+import { cityById } from '../data/cities/index.js';
 import { matchScore, whyItFits, suitableMoods, similarPlaces, bestSlotFor, seasonalNote, directionsUrl, isGem } from '../lib/match.js';
 import { store, useMe, useMood, useMyData, useStore } from '../state.js';
+import { fetchOne } from '../lib/nearby.js';
 import { toast } from '../lib/toast.js';
 import { useNeedLogin } from '../components/Shell.jsx';
 
@@ -17,11 +19,11 @@ export default function PlaceDetail() {
   const { id } = useParams();
   useStore((s) => s.placesVersion);
   const place = placeById[id];
+  if (!place && /^osm-[nwr]\d+$/.test(id)) return <ExternalPlace id={id} />;
   if (!place || (place.archived && !store.isAdmin()))
     return (
       <Page title="Place not found">
         <div className="wrap empty-state empty-state--page">
-          <p className="kicker">404</p>
           <h1 className="h2">We don't have that place.</h1>
           <p>It may have been removed from the curated list.</p>
           <Link to="/explore" className="btn btn--ink">
@@ -33,8 +35,49 @@ export default function PlaceDetail() {
   return <PlaceView place={place} />;
 }
 
+// A place found on OpenStreetMap, opened from a link before this tab has seen it.
+function ExternalPlace({ id }) {
+  const [state, setState] = useState({ id, status: 'loading' });
+  useEffect(() => {
+    const ac = new AbortController();
+    fetchOne(id, ac.signal)
+      .then((p) => setState({ id, status: p ? 'ready' : 'missing' }))
+      .catch(() => !ac.signal.aborted && setState({ id, status: 'error' }));
+    return () => ac.abort();
+  }, [id]);
+  const place = placeById[id];
+  if (place && state.status === 'ready') return <PlaceView place={place} />;
+  return (
+    <Page title={state.status === 'loading' ? 'Loading place' : 'Place not found'}>
+      <div className="wrap empty-state empty-state--page">
+        {state.status === 'loading' ? (
+          <div className="near-loading" role="status">
+            <span className="near-ping" aria-hidden="true" />
+            Asking OpenStreetMap about this place…
+          </div>
+        ) : (
+          <>
+            <h1 className="h2">{state.status === 'error' ? 'OpenStreetMap did not answer.' : "We couldn't find that place."}</h1>
+            <p>{state.status === 'error' ? 'Try again in a moment.' : 'It may have been renamed or removed on OpenStreetMap.'}</p>
+            <Link to="/discover" className="btn btn--ink">
+              Find places near you
+            </Link>
+          </>
+        )}
+      </div>
+    </Page>
+  );
+}
+
 function PlaceView({ place }) {
   const { mood, target } = useMood();
+  const est = !!place.estimated;
+  // opening a place makes its city the one being browsed (near me stays near me)
+  useEffect(() => {
+    if (!place.cityId) return;
+    if (store.get().scope === 'near') store.noteCity(place.cityId);
+    else store.setCity(place.cityId);
+  }, [place.cityId]);
   const me = useMe();
   const data = useMyData();
   const need = useNeedLogin();
@@ -51,7 +94,7 @@ function PlaceView({ place }) {
 
   const exps = useMemo(() => all.filter((e) => e.placeId === place.id && (e.status === 'published' || e.userId === me?.id)).sort((a, b) => b.visitedAt - a.visitedAt), [all, place.id, me]);
   const recent = exps.filter((e) => e.status === 'published' && isRecent(e));
-  const gallery = [place.photo && { src: place.photo, alt: `${place.name}, ${place.district}`, credit: 'Wikimedia Commons' }, ...exps.flatMap((e) => (e.photos || []).map((src) => ({ src, alt: `Community photo of ${place.name}`, credit: 'Community photo' })))].filter(Boolean);
+  const gallery = [place.photo && { src: place.photo, alt: `Photograph: ${place.photoSubject}`, credit: 'Wikimedia Commons' }, ...exps.flatMap((e) => (e.photos || []).map((src) => ({ src, alt: `Community photo of ${place.name}`, credit: 'Community photo' })))].filter(Boolean);
   const match = matchScore(place, target, mood);
   const why = whyItFits(place, target, mood);
   const suits = suitableMoods(place);
@@ -82,7 +125,11 @@ function PlaceView({ place }) {
           {gallery.length ? (
             <>
               <img className="pd-img" src={gallery[photo].src} alt={gallery[photo].alt} />
-              <span className="pd-credit">{gallery[photo].credit}</span>
+              {gallery.length > 1 && (
+                <span className="pd-count" aria-hidden="true">
+                  {photo + 1} / {gallery.length}
+                </span>
+              )}
               {gallery.length > 1 && (
                 <div className="pd-thumbs" role="group" aria-label="Gallery">
                   {gallery.map((g, i) => (
@@ -96,23 +143,43 @@ function PlaceView({ place }) {
           ) : (
             <div className="pd-plate" role="img" aria-label={`No photograph yet. ${place.name}'s atmosphere drawn as a contour plate.`}>
               <Fingerprint attrs={place.attrs} size={460} labels />
-              <span className="pd-credit">No photograph yet · this is its atmosphere, drawn</span>
             </div>
           )}
         </div>
         <div className="pd-head">
-          <p className="kicker">
-            {place.kind} · {place.district} · <span className="mono">{place.code}</span>
-          </p>
           <h1 className="display pd-h">{place.name}</h1>
-          <p className="pd-note serif-em">“{place.note}”</p>
+          <p className="phead-code">
+            {[place.kind, place.district].filter(Boolean).join(' · ')} · <span className="mono">{place.code}</span>
+          </p>
+          {est ? (
+            <>
+              {place.note && <p className="pd-note pd-note--plain">{place.note}</p>}
+              <EstimateNote place={place} long />
+              {place.photoPage && (
+                <p className="hint pd-pictured">
+                  Photo from{' '}
+                  <a href={place.photoPage} target="_blank" rel="noreferrer">
+                    Wikimedia Commons
+                  </a>{' '}
+                  (author and licence on its page).
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="pd-note serif-em">“{place.note}”</p>
+          )}
+          {!est && place.photo && !place.photoUrl && place.photoSubject && (
+            <p className="hint pd-pictured">
+              Pictured: {place.photoSubject}, the real place nearest this sample venue. <Link to="/credits">Photo credits</Link>
+            </p>
+          )}
           <div className="pd-tags">
             {isGem(place) && (
-              <span className="tagpill tagpill--ink">
+              <span className="place-gem">
                 <Gem width={14} height={14} /> Hidden gem
               </span>
             )}
-            <span className="tagpill">{priceLabel(place.price)}</span>
+            <span className="tagpill">{priceLabel(place.price, place.estimated)}</span>
             {best && (
               <span className="tagpill">
                 <Clock width={14} height={14} /> Best {best.label.toLowerCase()}
@@ -163,7 +230,7 @@ function PlaceView({ place }) {
                   </>
                 )}
               </p>
-              <p className="hint">Based on curated atmosphere readings. Change your mood to see how the fit changes.</p>
+              <p className="hint">{est ? 'Based on readings estimated from what kind of place this is.' : 'Based on curated atmosphere readings.'} Change your mood to see how the fit changes.</p>
             </div>
           </article>
 
@@ -177,7 +244,7 @@ function PlaceView({ place }) {
             <div className="pd-atmo">
               <Atmosphere attrs={place.attrs} target={target} />
               <p className="hint">
-                The tick on each bar is where <strong>{mood.name}</strong> sits. Words are curated: {band('noise', place.attrs.noise).toLowerCase()}, {band('crowd', place.attrs.crowd).toLowerCase()},{' '}
+                The tick on each bar is where <strong>{mood.name}</strong> sits. Words are {est ? 'estimated' : 'curated'}: {band('noise', place.attrs.noise).toLowerCase()}, {band('crowd', place.attrs.crowd).toLowerCase()},{' '}
                 {band('open', place.attrs.open).toLowerCase()}.
               </p>
             </div>
@@ -218,17 +285,21 @@ function PlaceView({ place }) {
                 <p className="label">Evenings</p>
                 <p>{rhythm.pm}</p>
               </div>
-              <div>
-                <p className="label">Monsoon</p>
-                <p>{season.monsoon}</p>
-              </div>
-              <div>
-                <p className="label">Winter</p>
-                <p>{season.winter}</p>
-              </div>
+              {!est && (
+                <div>
+                  <p className="label">Monsoon</p>
+                  <p>{season.monsoon}</p>
+                </div>
+              )}
+              {!est && (
+                <div>
+                  <p className="label">Winter</p>
+                  <p>{season.winter}</p>
+                </div>
+              )}
             </div>
             <p className="notice">
-              These are typical patterns from curated data, not live conditions. {recent.length > 0 ? `${recent.length} community report${recent.length > 1 ? 's' : ''} from the last ${RECENT_DAYS} days ${recent.length > 1 ? 'are' : 'is'} shown in the dashed bars.` : `No community reports in the last ${RECENT_DAYS} days.`}
+              {est ? `These are typical patterns for a ${(place.basis || place.kind).toLowerCase()}, not this place's own data or live conditions.` : 'These are typical patterns from curated data, not live conditions.'} {recent.length > 0 ? `${recent.length} community report${recent.length > 1 ? 's' : ''} from the last ${RECENT_DAYS} days ${recent.length > 1 ? 'are' : 'is'} shown in the dashed bars.` : `No community reports in the last ${RECENT_DAYS} days.`}
             </p>
           </section>
 
@@ -280,11 +351,21 @@ function PlaceView({ place }) {
             <StreetMap items={[{ place, label: '' }]} selectedId={place.id} fitKey={place.id} ariaLabel={`Street map showing ${place.name}`} />
             <div className="pd-map-body">
               <p>
-                <strong>{place.district}</strong>, Mumbai
+                <strong>{place.district || place.name}</strong>
+                {cityById[place.cityId] ? `, ${cityById[place.cityId].name}` : ''}
               </p>
-              <p className="hint">
-                {place.lat.toFixed(4)}, {place.lon.toFixed(4)} · venue is illustrative; the neighbourhood is real.
-              </p>
+              {est ? (
+                <p className="hint">
+                  A real place listed on OpenStreetMap.{' '}
+                  <a href={place.osmUrl} target="_blank" rel="noreferrer">
+                    View it there
+                  </a>
+                </p>
+              ) : (
+                <p className="hint">
+                  {place.lat.toFixed(4)}, {place.lon.toFixed(4)} · venue is illustrative; the neighbourhood is real.
+                </p>
+              )}
               <a href={directionsUrl(place)} target="_blank" rel="noreferrer" className="btn btn--ink btn--sm">
                 Open directions <Arrow width={18} height={18} />
               </a>
@@ -298,7 +379,7 @@ function PlaceView({ place }) {
               </div>
               <div>
                 <dt>Price</dt>
-                <dd>{priceLabel(place.price)}</dd>
+                <dd>{priceLabel(place.price, place.estimated)}</dd>
               </div>
               <div>
                 <dt>Best for {mood.name}</dt>
@@ -310,8 +391,8 @@ function PlaceView({ place }) {
               </div>
             </dl>
           </div>
-          <Link to={`/explore?place=${place.id}`} className="btn btn--line btn--sm">
-            See it on the relief map
+          <Link to={`/explore?place=${place.id}${est ? '&view=street' : ''}`} className="btn btn--line btn--sm">
+            {est ? 'See it on the map' : 'See it on the relief map'}
           </Link>
         </aside>
       </section>

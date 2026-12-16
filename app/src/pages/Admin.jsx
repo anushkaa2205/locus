@@ -4,11 +4,13 @@ import { usePageTitle, AppHeader, Avatar } from '../components/Shell.jsx';
 import { ExperienceCard } from '../components/Experience.jsx';
 import { Fader } from '../components/Controls.jsx';
 import { ATTRS, ACTIVITIES, MOODS, moodName } from '../data/moods.js';
-import { PLACES, placeById, DISTRICTS, RHYTHMS, priceSigns } from '../data/places.js';
+import { PLACES, placeById, RHYTHMS, priceSigns } from '../data/places.js';
 import { suitableMoods, isGem } from '../lib/match.js';
 import { store, useMe, useStore } from '../state.js';
 import { toast } from '../lib/toast.js';
 import { Plus, Edit, Close } from '../components/Icons.jsx';
+import { DistrictOptions } from '../components/CityPicker.jsx';
+import { cityById } from '../data/cities/index.js';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -216,7 +218,7 @@ export function AdminPlaces() {
   const [q, setQ] = useState('');
   const [show, setShow] = useState('live');
   const [editing, setEditing] = useState(null);
-  const list = PLACES.filter((p) => (show === 'all' ? true : show === 'archived' ? p.archived : !p.archived)).filter((p) => !q || `${p.name} ${p.district} ${p.kind}`.toLowerCase().includes(q.toLowerCase()));
+  const list = PLACES.filter((p) => (show === 'all' ? true : show === 'archived' ? p.archived : !p.archived)).filter((p) => !q || `${p.name} ${p.district} ${p.kind} ${p.cityId}`.toLowerCase().includes(q.toLowerCase()));
   return (
     <AdminShell
       title="Places"
@@ -234,7 +236,7 @@ export function AdminPlaces() {
           <option value="archived">Archived</option>
           <option value="all">All</option>
         </select>
-        <span className="hint">{list.length} shown · {PLACES.length}/64 slots used</span>
+        <span className="hint">{list.length} shown · each city's map holds up to 64</span>
       </div>
       <div className="table-wrap">
         <table className="tbl">
@@ -263,7 +265,10 @@ export function AdminPlaces() {
                     {p.photo ? ' · photo' : ''}
                   </small>
                 </td>
-                <td>{p.district}</td>
+                <td>
+                  {p.district}
+                  <small>{cityById[p.cityId]?.name}</small>
+                </td>
                 <td>{suitableMoods(p, 2).map((x) => moodName(x.mood.id)).join(' · ') || '—'}</td>
                 <td>{priceSigns(p.price)}</td>
                 <td>{p.checked}</td>
@@ -328,11 +333,7 @@ function PlaceForm({ initial, onDone }) {
             <label className="field">
               <span className="label">Neighbourhood</span>
               <select className="sel" value={p.districtCode} onChange={(e) => up('districtCode', e.target.value)} disabled={!!initial.id}>
-                {Object.entries(DISTRICTS).map(([k, d]) => (
-                  <option key={k} value={k}>
-                    {d.name}
-                  </option>
-                ))}
+                <DistrictOptions />
               </select>
             </label>
           </div>

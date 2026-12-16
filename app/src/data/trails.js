@@ -1,5 +1,8 @@
+import { CITIES } from './cities/index.js';
+
 // Curated trails: sequences of places that carry one mood across an afternoon or evening.
-export const TRAILS = [
+// Mumbai's are kept here (their ids predate the city registry); other cities carry their own.
+const MUMBAI_TRAILS = [
   {
     id: 'slow-sunday',
     name: 'A Slow Sunday',
@@ -73,3 +76,5 @@ export const TRAILS = [
     notes: ['Low tide is best.', 'A drink facing west.', 'Corn from the cart.', 'Last light on the fort.'],
   },
 ];
+
+export const TRAILS = [...MUMBAI_TRAILS.map((t) => ({ ...t, cityId: 'mumbai' })), ...CITIES.filter((c) => c.id !== 'mumbai').flatMap((c) => c.trails)];

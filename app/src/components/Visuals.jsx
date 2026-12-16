@@ -47,7 +47,7 @@ export function Fingerprint({ attrs, size = 220, labels = false, ramp }) {
       return [c + ox + Math.cos(ang) * r, c + oy + Math.sin(ang) * r];
     });
   return (
-    <svg className="fingerprint" width={size} height={size} viewBox="-24 -24 248 248" role="img" aria-label={ATTRS.map((a) => `${a.label} ${Math.round(attrs[a.key] * 100)}`).join(', ')}>
+    <svg className="fingerprint" width={size} height={size} viewBox={labels ? '-64 -30 328 260' : '-24 -24 248 248'} role="img" aria-label={ATTRS.map((a) => `${a.label} ${Math.round(attrs[a.key] * 100)}`).join(', ')}>
       {labels &&
         ATTRS.map((a, i) => {
           const ang = -Math.PI / 2 + (i / ATTRS.length) * Math.PI * 2;
@@ -66,10 +66,14 @@ export function Fingerprint({ attrs, size = 220, labels = false, ramp }) {
       {labels &&
         ATTRS.map((a, i) => {
           const ang = -Math.PI / 2 + (i / ATTRS.length) * Math.PI * 2;
+          const cx = Math.cos(ang);
+          // labels sit outside the widest contour, anchored away from the shape
+          const anchor = cx > 0.3 ? 'start' : cx < -0.3 ? 'end' : 'middle';
+          const lx = c + cx * 100;
           return (
-            <text key={a.key} x={c + Math.cos(ang) * 108} y={c + Math.sin(ang) * 108 - 2} textAnchor="middle" className="fp-label">
+            <text key={a.key} x={lx} y={c + Math.sin(ang) * 104 - 2} textAnchor={anchor} className="fp-label">
               {a.label}
-              <tspan x={c + Math.cos(ang) * 108} dy="15" className="fp-val">
+              <tspan x={lx} dy="15" className="fp-val">
                 {Math.round(attrs[a.key] * 100)}
               </tspan>
             </text>
@@ -99,7 +103,7 @@ export function Readings({ attrs, target }) {
   );
 }
 
-// A place's picture: its own photograph when one truly shows it, otherwise its reading plate.
+// A place's picture: a photograph of the real subject nearest to it, otherwise its reading plate.
 export function PlacePlate({ place, sizes = '(max-width: 860px) 92vw, 30vw', lazy = true, small = false, ramp }) {
   if (place.photo) {
     return (
@@ -108,7 +112,7 @@ export function PlacePlate({ place, sizes = '(max-width: 860px) 92vw, 30vw', laz
         src={small ? place.photoSm : place.photo}
         srcSet={small ? undefined : `${place.photoSm} 720w, ${place.photo} 1400w`}
         sizes={small ? undefined : sizes}
-        alt={`${place.name}, ${place.district}`}
+        alt={`Photograph: ${place.photoSubject}`}
         loading={lazy ? 'lazy' : undefined}
         decoding="async"
         width="700"

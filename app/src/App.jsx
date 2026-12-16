@@ -1,17 +1,36 @@
-import { useEffect, useLayoutEffect } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation, NavLink, Link } from 'react-router-dom';
 import Landing from './pages/Landing.jsx';
 import Discover from './pages/Discover.jsx';
-import Explore from './pages/Explore.jsx';
 import PlaceDetail from './pages/PlaceDetail.jsx';
-import Collections, { CollectionDetail } from './pages/Collections.jsx';
-import Trails, { TrailDetail, TrailEditor } from './pages/Trails.jsx';
-import Community from './pages/Community.jsx';
-import Profile from './pages/Profile.jsx';
-import Surprise from './pages/Surprise.jsx';
-import { Login, SignUp, Forgot, Reset, Onboarding } from './pages/Auth.jsx';
-import { MySaved, MyCollections, MyTrails, MyContributions, Settings } from './pages/Me.jsx';
-import { AdminDashboard, AdminPlaces, AdminModeration, AdminUsers, AdminReports } from './pages/Admin.jsx';
+
+// Heavier or less-visited routes load on demand.
+const named = (load, name) => lazy(() => load().then((m) => ({ default: m[name] })));
+const Explore = lazy(() => import('./pages/Explore.jsx'));
+const Collections = lazy(() => import('./pages/Collections.jsx'));
+const CollectionDetail = named(() => import('./pages/Collections.jsx'), 'CollectionDetail');
+const Trails = lazy(() => import('./pages/Trails.jsx'));
+const TrailDetail = named(() => import('./pages/Trails.jsx'), 'TrailDetail');
+const TrailEditor = named(() => import('./pages/Trails.jsx'), 'TrailEditor');
+const Community = lazy(() => import('./pages/Community.jsx'));
+const Profile = lazy(() => import('./pages/Profile.jsx'));
+const Surprise = lazy(() => import('./pages/Surprise.jsx'));
+const Credits = lazy(() => import('./pages/Credits.jsx'));
+const Login = named(() => import('./pages/Auth.jsx'), 'Login');
+const SignUp = named(() => import('./pages/Auth.jsx'), 'SignUp');
+const Forgot = named(() => import('./pages/Auth.jsx'), 'Forgot');
+const Reset = named(() => import('./pages/Auth.jsx'), 'Reset');
+const Onboarding = named(() => import('./pages/Auth.jsx'), 'Onboarding');
+const MySaved = named(() => import('./pages/Me.jsx'), 'MySaved');
+const MyCollections = named(() => import('./pages/Me.jsx'), 'MyCollections');
+const MyTrails = named(() => import('./pages/Me.jsx'), 'MyTrails');
+const MyContributions = named(() => import('./pages/Me.jsx'), 'MyContributions');
+const Settings = named(() => import('./pages/Me.jsx'), 'Settings');
+const AdminDashboard = named(() => import('./pages/Admin.jsx'), 'AdminDashboard');
+const AdminPlaces = named(() => import('./pages/Admin.jsx'), 'AdminPlaces');
+const AdminModeration = named(() => import('./pages/Admin.jsx'), 'AdminModeration');
+const AdminUsers = named(() => import('./pages/Admin.jsx'), 'AdminUsers');
+const AdminReports = named(() => import('./pages/Admin.jsx'), 'AdminReports');
 import { Page, RequireAuth, Toaster } from './components/Shell.jsx';
 import { Search, MapIcon, Bookmark, Route as RouteIcon, Mark } from './components/Icons.jsx';
 import { applyMoodToDocument, useMe, useMood } from './state.js';
@@ -58,8 +77,8 @@ function NotFound() {
   return (
     <Page title="Not found">
       <div className="wrap empty-state empty-state--page">
-        <p className="kicker">404</p>
         <h1 className="h2">This corner of the map is empty.</h1>
+        <p className="phead-code">Error 404 · page not found</p>
         <Link to="/discover" className="btn btn--ink">
           Find somewhere
         </Link>
@@ -75,6 +94,7 @@ export default function App() {
     <BrowserRouter>
       <MoodPainter />
       <ScrollTop />
+      <Suspense fallback={<div className="route-wait" aria-busy="true" aria-label="Loading" />}>
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/discover" element={<Discover />} />
@@ -88,6 +108,7 @@ export default function App() {
         <Route path="/trails/:id" element={<TrailDetail />} />
         <Route path="/trails/:id/edit" element={auth(<TrailEditor />)} />
         <Route path="/community" element={<Community />} />
+        <Route path="/credits" element={<Credits />} />
         <Route path="/u/:handle" element={<Profile />} />
 
         <Route path="/signup" element={<SignUp />} />
@@ -110,6 +131,7 @@ export default function App() {
         <Route path="/admin/reports" element={auth(<AdminReports />, true)} />
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </Suspense>
       <BottomNav />
       <Toaster />
     </BrowserRouter>

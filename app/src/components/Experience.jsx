@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MOODS, band, moodName } from '../data/moods.js';
 import { PLACES, placeById, SLOTS } from '../data/places.js';
+import { CITIES } from '../data/cities/index.js';
 import { store, useMe, useStore } from '../state.js';
 import { toast } from '../lib/toast.js';
 import { Avatar } from './Shell.jsx';
@@ -193,10 +194,14 @@ export function ExperienceForm({ placeId: fixedPlace, initial, onDone }) {
           <span className="label">Place</span>
           <select className="sel" value={placeId} onChange={(e) => setPlaceId(e.target.value)} required>
             <option value="">Choose a place…</option>
-            {PLACES.filter((p) => !p.archived).map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name} · {p.district}
-              </option>
+            {CITIES.map((c) => (
+              <optgroup key={c.id} label={c.name}>
+                {PLACES.filter((p) => !p.archived && p.cityId === c.id).map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} · {p.district}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </label>

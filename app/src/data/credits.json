@@ -3,72 +3,680 @@
   "title": "File:Mumbai 03-2016 46 evening at Marine Drive.jpg",
   "source": "https://commons.wikimedia.org/wiki/File:Mumbai_03-2016_46_evening_at_Marine_Drive.jpg",
   "author": "A.Savin",
-  "license": "FAL"
+  "license": "FAL",
+  "subject": "Marine Drive",
+  "city": "mumbai"
  },
  "bandstand": {
   "title": "File:Bandstand Bandra (13270538855).jpg",
   "source": "https://commons.wikimedia.org/wiki/File:Bandstand_Bandra_(13270538855).jpg",
   "author": "Ashwin Kumar from Bangalore, India",
-  "license": "CC BY-SA 2.0"
+  "license": "CC BY-SA 2.0",
+  "subject": "Bandstand, Bandra",
+  "city": "mumbai"
  },
  "sea-link": {
   "title": "File:Bandra worli sea-link at sunset.jpg",
   "source": "https://commons.wikimedia.org/wiki/File:Bandra_worli_sea-link_at_sunset.jpg",
   "author": "Capturedmumbai",
-  "license": "CC BY-SA 4.0"
+  "license": "CC BY-SA 4.0",
+  "subject": "Bandra–Worli Sea Link",
+  "city": "mumbai"
  },
  "banganga": {
   "title": "File:A view of Banganga Tank located in South Mumbai.jpg",
   "source": "https://commons.wikimedia.org/wiki/File:A_view_of_Banganga_Tank_located_in_South_Mumbai.jpg",
   "author": "Pbkrish",
-  "license": "CC BY-SA 4.0"
+  "license": "CC BY-SA 4.0",
+  "subject": "Banganga Tank, Malabar Hill",
+  "city": "mumbai"
  },
  "colaba": {
   "title": "File:Colaba Causeway,Mumbai - panoramio.jpg",
   "source": "https://commons.wikimedia.org/wiki/File:Colaba_Causeway,Mumbai_-_panoramio.jpg",
   "author": "Udaykumar PR",
-  "license": "CC BY 3.0"
+  "license": "CC BY 3.0",
+  "subject": "Colaba",
+  "city": "mumbai"
  },
  "fort": {
   "title": "File:Dossa Mansion, Fort, Mumbai (74599).jpg",
   "source": "https://commons.wikimedia.org/wiki/File:Dossa_Mansion,_Fort,_Mumbai_(74599).jpg",
   "author": "DesiBoy101",
-  "license": "CC BY 4.0"
+  "license": "CC BY 4.0",
+  "subject": "Fort",
+  "city": "mumbai"
  },
  "juhu": {
   "title": "File:Juhu Beach, Mumbai sunset in October 2017.jpg",
   "source": "https://commons.wikimedia.org/wiki/File:Juhu_Beach,_Mumbai_sunset_in_October_2017.jpg",
   "author": "Vishalsaini8966",
-  "license": "CC BY-SA 4.0"
+  "license": "CC BY-SA 4.0",
+  "subject": "Juhu beach",
+  "city": "mumbai"
  },
  "kala-ghoda": {
   "title": "File:Kala Ghoda pottery (Unsplash).jpg",
   "source": "https://commons.wikimedia.org/wiki/File:Kala_Ghoda_pottery_(Unsplash).jpg",
   "author": "Shane Albuquerque creative_shane",
-  "license": "CC0"
+  "license": "CC0",
+  "subject": "Kala Ghoda",
+  "city": "mumbai"
  },
  "khotachiwadi": {
   "title": "File:Khotachiwadi, Mumbai (3737618933).jpg",
   "source": "https://commons.wikimedia.org/wiki/File:Khotachiwadi,_Mumbai_(3737618933).jpg",
   "author": "urbzoo",
-  "license": "CC BY 2.0"
+  "license": "CC BY 2.0",
+  "subject": "Khotachiwadi, Girgaon",
+  "city": "mumbai"
  },
  "powai": {
   "title": "File:Powai lake hiranandani.jpg",
   "source": "https://commons.wikimedia.org/wiki/File:Powai_lake_hiranandani.jpg",
   "author": "Shishirdasika",
-  "license": "CC BY-SA 4.0"
+  "license": "CC BY-SA 4.0",
+  "subject": "Powai Lake",
+  "city": "mumbai"
  },
  "sgnp": {
   "title": "File:Sanjay Gandhi National Park Road.jpg",
   "source": "https://commons.wikimedia.org/wiki/File:Sanjay_Gandhi_National_Park_Road.jpg",
   "author": "Shishirdasika",
-  "license": "CC BY-SA 4.0"
+  "license": "CC BY-SA 4.0",
+  "subject": "Sanjay Gandhi National Park",
+  "city": "mumbai"
  },
  "versova": {
   "title": "File:Versova beach.JPG",
   "source": "https://commons.wikimedia.org/wiki/File:Versova_beach.JPG",
   "author": "Utcursch",
-  "license": "CC BY-SA 3.0"
+  "license": "CC BY-SA 3.0",
+  "subject": "Versova beach",
+  "city": "mumbai"
+ },
+ "horniman-circle": {
+  "title": "File:Horniman Circle Mumbai 3.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Horniman_Circle_Mumbai_3.jpg",
+  "author": "AroundTheGlobe",
+  "license": "CC BY-SA 3.0",
+  "subject": "Horniman Circle, Fort",
+  "city": "mumbai"
+ },
+ "jehangir-gallery": {
+  "title": "File:Jahangir art gallery ent.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Jahangir_art_gallery_ent.jpg",
+  "author": "Suryanarayan Ganesh",
+  "license": "CC BY-SA 2.0",
+  "subject": "Jehangir Art Gallery, Kala Ghoda",
+  "city": "mumbai"
+ },
+ "mumbai-night-skyline": {
+  "title": "File:Mumbai Skyline at Night.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Mumbai_Skyline_at_Night.jpg",
+  "author": "Cididity Hat",
+  "license": "CC BY-SA 3.0",
+  "subject": "South Mumbai at night",
+  "city": "mumbai"
+ },
+ "oval-maidan": {
+  "title": "File:Mumbai, India, Oval Maidan recreational field.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Mumbai,_India,_Oval_Maidan_recreational_field.jpg",
+  "author": "Vyacheslav Argenberg",
+  "license": "CC BY 4.0",
+  "subject": "Oval Maidan, Churchgate",
+  "city": "mumbai"
+ },
+ "hanging-gardens": {
+  "title": "File:Mumbai 03-2016 22 Hanging Garden.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Mumbai_03-2016_22_Hanging_Garden.jpg",
+  "author": "A.Savin",
+  "license": "FAL",
+  "subject": "Hanging Gardens, Malabar Hill",
+  "city": "mumbai"
+ },
+ "flora-fountain": {
+  "title": "File:Flora fountain Bombay.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flora_fountain_Bombay.jpg",
+  "author": "Unknown authorUnknown author",
+  "license": "Public domain",
+  "subject": "Flora Fountain, Fort",
+  "city": "mumbai"
+ },
+ "irani-cafe": {
+  "title": "File:Britannia irani cafe.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Britannia_irani_cafe.jpg",
+  "author": "iranichaimumbai",
+  "license": "CC BY-SA 2.0",
+  "subject": "an Irani café, Mumbai",
+  "city": "mumbai"
+ },
+ "walkeshwar": {
+  "title": "File:Parshuram Mandir, Walkeshwar.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Parshuram_Mandir,_Walkeshwar.jpg",
+  "author": "Sntshkumar750",
+  "license": "CC BY-SA 4.0",
+  "subject": "Walkeshwar, Malabar Hill",
+  "city": "mumbai"
+ },
+ "girgaon-chowpatty": {
+  "title": "File:Mumbai, India, Girgaon Chowpatty Beach.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Mumbai,_India,_Girgaon_Chowpatty_Beach.jpg",
+  "author": "Vyacheslav Argenberg",
+  "license": "CC BY 4.0",
+  "subject": "Girgaon Chowpatty",
+  "city": "mumbai"
+ },
+ "girgaon-street": {
+  "title": "File:Anand Niwas, Girgaon, Mumbai (10311).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Anand_Niwas,_Girgaon,_Mumbai_(10311).jpg",
+  "author": "DesiBoy101",
+  "license": "CC BY 4.0",
+  "subject": "a Girgaon street",
+  "city": "mumbai"
+ },
+ "worli-skyline": {
+  "title": "File:Worli skyline with BSWL (cropped) 2.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Worli_skyline_with_BSWL_(cropped)_2.jpg",
+  "author": "Woodysworldtv",
+  "license": "CC BY 2.0",
+  "subject": "Worli skyline",
+  "city": "mumbai"
+ },
+ "matunga": {
+  "title": "File:Matunga Station.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Matunga_Station.jpg",
+  "author": "Rakesh Krishna Kumar",
+  "license": "CC BY-SA 2.0",
+  "subject": "Matunga station",
+  "city": "mumbai"
+ },
+ "versova-village": {
+  "title": "File:Versova beach in Mumbai.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Versova_beach_in_Mumbai.jpg",
+  "author": "Shishirdasika",
+  "license": "CC BY-SA 4.0",
+  "subject": "Versova village",
+  "city": "mumbai"
+ },
+ "andheri-night": {
+  "title": "File:Andheri station at night.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Andheri_station_at_night.jpg",
+  "author": "No machine-readable author provided. Slaask~commonswiki assumed (based on copyright claims).",
+  "license": "CC BY-SA 2.5",
+  "subject": "Andheri at night",
+  "city": "mumbai"
+ },
+ "hiranandani": {
+  "title": "File:Hiranandani Gardens, Powai skyline.JPG",
+  "source": "https://commons.wikimedia.org/wiki/File:Hiranandani_Gardens,_Powai_skyline.JPG",
+  "author": "AKS.9955",
+  "license": "CC BY-SA 4.0",
+  "subject": "Hiranandani Gardens, Powai",
+  "city": "mumbai"
+ },
+ "colaba-night": {
+  "title": "File:Colaba Causeway - panoramio (2).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Colaba_Causeway_-_panoramio_(2).jpg",
+  "author": "Udaykumar PR",
+  "license": "CC BY 3.0",
+  "subject": "Colaba at night",
+  "city": "mumbai"
+ },
+ "jijamata-udyan": {
+  "title": "File:Byculla Zoo.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Byculla_Zoo.jpg",
+  "author": "Gannu03",
+  "license": "CC BY-SA 4.0",
+  "subject": "Jijamata Udyan, Byculla",
+  "city": "mumbai"
+ },
+ "shivaji-park": {
+  "title": "File:Shivaji's statue, Shivaji Park, Mumbai 08.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Shivaji%27s_statue,_Shivaji_Park,_Mumbai_08.jpg",
+  "author": "Pratishkhedekar",
+  "license": "CC BY-SA 4.0",
+  "subject": "Shivaji Park, Dadar",
+  "city": "mumbai"
+ },
+ "juhu-street": {
+  "title": "File:Juhu Aerodrome and JW Marriott Mumbai Juhu P 20181005 161601 2.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Juhu_Aerodrome_and_JW_Marriott_Mumbai_Juhu_P_20181005_161601_2.jpg",
+  "author": "Sumita Roy Dutta",
+  "license": "CC BY-SA 4.0",
+  "subject": "Juhu, by the aerodrome",
+  "city": "mumbai"
+ },
+ "sassoon-docks": {
+  "title": "File:Mumbai - Sassoon Dock Entrance.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Mumbai_-_Sassoon_Dock_Entrance.jpg",
+  "author": "Ingo Mehling",
+  "license": "CC BY-SA 4.0",
+  "subject": "Sassoon Docks, Colaba",
+  "city": "mumbai"
+ },
+ "irani-bakery": {
+  "title": "File:Brabourne restaurant dhobi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Brabourne_restaurant_dhobi.jpg",
+  "author": "iranichaimumbai",
+  "license": "CC BY-SA 2.0",
+  "subject": "an Irani restaurant, Fort",
+  "city": "mumbai"
+ },
+ "pali-hill": {
+  "title": "File:Bandra West, Mumbai, Maharashtra, India - panoramio.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Bandra_West,_Mumbai,_Maharashtra,_India_-_panoramio.jpg",
+  "author": "Udaykumar PR",
+  "license": "CC BY 3.0",
+  "subject": "Bandra West",
+  "city": "mumbai"
+ },
+ "juhu-trees": {
+  "title": "File:Juhu beach (Arial).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Juhu_beach_(Arial).jpg",
+  "author": "Ranga27 (talk)",
+  "license": "CC BY-SA 3.0",
+  "subject": "Juhu beach from the air",
+  "city": "mumbai"
+ },
+ "juhu-sunset": {
+  "title": "File:Juhu beach 2019.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Juhu_beach_2019.jpg",
+  "author": "Shishirdasika",
+  "license": "CC BY-SA 4.0",
+  "subject": "Juhu beach at sunset",
+  "city": "mumbai"
+ },
+ "iit-bombay": {
+  "title": "File:IIT Bombay Manas Apartments.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:IIT_Bombay_Manas_Apartments.jpg",
+  "author": "Shishirdasika",
+  "license": "CC BY-SA 4.0",
+  "subject": "IIT Bombay campus, Powai",
+  "city": "mumbai"
+ },
+ "kanheri-caves": {
+  "title": "File:Mumbai 03-2016 95 Kanheri Caves.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Mumbai_03-2016_95_Kanheri_Caves.jpg",
+  "author": "A.Savin",
+  "license": "FAL",
+  "subject": "Kanheri Caves",
+  "city": "mumbai"
+ },
+ "sgnp-gate": {
+  "title": "File:Mumbai 03-2016 89 scene in Sanjay Gandhi National Park.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Mumbai_03-2016_89_scene_in_Sanjay_Gandhi_National_Park.jpg",
+  "author": "A.Savin",
+  "license": "FAL",
+  "subject": "Sanjay Gandhi National Park",
+  "city": "mumbai"
+ },
+ "khari-baoli": {
+  "title": "File:Shop selling spices, at Khari Baoli, Old Delhi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Shop_selling_spices,_at_Khari_Baoli,_Old_Delhi.jpg",
+  "author": "Michael Vito from South Orange, NJ, USA",
+  "license": "CC BY-SA 2.0",
+  "subject": "Khari Baoli spice market",
+  "city": "delhi"
+ },
+ "delhi-ridge": {
+  "title": "File:Flagstaff Tower 4.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flagstaff_Tower_4.jpg",
+  "author": "Rangan Datta Wiki",
+  "license": "CC BY-SA 4.0",
+  "subject": "the Northern Ridge",
+  "city": "delhi"
+ },
+ "majnu-ka-tilla": {
+  "title": "File:Sasha India, Yamuna river, view from Majnu-ka-tilla (2).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Sasha_India,_Yamuna_river,_view_from_Majnu-ka-tilla_(2).jpg",
+  "author": "Sasha India",
+  "license": "CC BY 2.0",
+  "subject": "Majnu ka Tilla",
+  "city": "delhi"
+ },
+ "central-park-cp": {
+  "title": "File:Central Park Connaught Place New Delhi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Central_Park_Connaught_Place_New_Delhi.jpg",
+  "author": "Pulakit Singh",
+  "license": "CC BY-SA 4.0",
+  "subject": "Central Park, Connaught Place",
+  "city": "delhi"
+ },
+ "triveni-kala-sangam": {
+  "title": "File:Triveni Kala Sangam, New Delhi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Triveni_Kala_Sangam,_New_Delhi.jpg",
+  "author": "Ekabhishek",
+  "license": "CC BY-SA 3.0",
+  "subject": "Triveni Kala Sangam",
+  "city": "delhi"
+ },
+ "lodhi-garden": {
+  "title": "File:Lodhi Garden Tomb 2019.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Lodhi_Garden_Tomb_2019.jpg",
+  "author": "Tarun Kumar Sambhariya",
+  "license": "CC BY-SA 4.0",
+  "subject": "Lodhi Garden",
+  "city": "delhi"
+ },
+ "lodhi-art": {
+  "title": "File:PXL 20231130 071550829 Wall Mural Art Lodhi Art District Lodhi Rd, Gokalpuri, Institutional Area, Lodi Colony, New Delhi, Delhi 110003 08.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:PXL_20231130_071550829_Wall_Mural_Art_Lodhi_Art_District_Lodhi_Rd,_Gokalpuri,_Institutional_Area,_Lodi_Colony,_New_Delhi,_Delhi_110003_08.jpg",
+  "author": "Sourabh.biswas003",
+  "license": "CC BY-SA 4.0",
+  "subject": "Lodhi Colony murals",
+  "city": "delhi"
+ },
+ "sunder-nursery": {
+  "title": "File:Sunder Nursery (Garden).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Sunder_Nursery_(Garden).jpg",
+  "author": "Danish971",
+  "license": "CC BY-SA 4.0",
+  "subject": "Sunder Nursery",
+  "city": "delhi"
+ },
+ "hauz-khas-lake": {
+  "title": "File:Hauz khas Lake, Delhi India.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Hauz_khas_Lake,_Delhi_India.jpg",
+  "author": "SURAJ PANDEY 8742",
+  "license": "CC BY-SA 4.0",
+  "subject": "Hauz Khas lake",
+  "city": "delhi"
+ },
+ "hauz-khas-complex": {
+  "title": "File:Hauz Khas Complex Madrasa (3547640804).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Hauz_Khas_Complex_Madrasa_(3547640804).jpg",
+  "author": "Varun Shiv Kapur from New Delhi, India",
+  "license": "CC BY 2.0",
+  "subject": "Hauz Khas complex",
+  "city": "delhi"
+ },
+ "siri-fort": {
+  "title": "File:Ruins of Siri Fort wall, New Delhi, India - 20090517.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Ruins_of_Siri_Fort_wall,_New_Delhi,_India_-_20090517.jpg",
+  "author": "Nvvchar.",
+  "license": "CC BY-SA 3.0",
+  "subject": "Siri Fort walls",
+  "city": "delhi"
+ },
+ "mehrauli-park": {
+  "title": "File:Mehrauli Archaeological Park, Delhi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Mehrauli_Archaeological_Park,_Delhi.jpg",
+  "author": "Slyronit",
+  "license": "CC BY-SA 4.0",
+  "subject": "Mehrauli Archaeological Park",
+  "city": "delhi"
+ },
+ "rajon-ki-baoli": {
+  "title": "File:Rajon ki Baoli 3.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Rajon_ki_Baoli_3.jpg",
+  "author": "कृष्ण कान्त शर्मा",
+  "license": "CC BY-SA 4.0",
+  "subject": "Rajon ki Baoli, Mehrauli",
+  "city": "delhi"
+ },
+ "qutub-minar": {
+  "title": "File:View of Qutub Minar (3).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:View_of_Qutub_Minar_(3).jpg",
+  "author": "Syed Sajidul Islam",
+  "license": "CC BY-SA 4.0",
+  "subject": "Qutub Minar",
+  "city": "delhi"
+ },
+ "gandhi-bazaar": {
+  "title": "File:Gandhi Bazaar Circle.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Gandhi_Bazaar_Circle.jpg",
+  "author": "LittleT889",
+  "license": "CC BY-SA 4.0",
+  "subject": "Gandhi Bazaar",
+  "city": "bengaluru"
+ },
+ "sankey-tank": {
+  "title": "File:Sankey Tank.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Sankey_Tank.jpg",
+  "author": "Ramakrishna Reddy y",
+  "license": "CC BY-SA 2.0",
+  "subject": "Sankey Tank",
+  "city": "bengaluru"
+ },
+ "cubbon-park": {
+  "title": "File:Stage-3-cubbon park-bangalore-India.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Stage-3-cubbon_park-bangalore-India.jpg",
+  "author": "Yercaud-elango",
+  "license": "CC BY-SA 4.0",
+  "subject": "Cubbon Park",
+  "city": "bengaluru"
+ },
+ "central-library": {
+  "title": "File:Sheshadri Iyer Memorial Hall (STATE CENTRAL LIBRARY).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Sheshadri_Iyer_Memorial_Hall_(STATE_CENTRAL_LIBRARY).jpg",
+  "author": "Srinu.rn3",
+  "license": "CC BY-SA 4.0",
+  "subject": "the State Central Library, Cubbon Park",
+  "city": "bengaluru"
+ },
+ "church-street": {
+  "title": "File:Bangalore Church street trees 1.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Bangalore_Church_street_trees_1.jpg",
+  "author": "T. R. Shankar Raman",
+  "license": "CC BY-SA 4.0",
+  "subject": "Church Street",
+  "city": "bengaluru"
+ },
+ "lalbagh-glasshouse": {
+  "title": "File:Glass house in Lalbagh, Bangalore (rotated).JPG",
+  "source": "https://commons.wikimedia.org/wiki/File:Glass_house_in_Lalbagh,_Bangalore_(rotated).JPG",
+  "author": "Kprateek88",
+  "license": "CC BY-SA 3.0",
+  "subject": "the Lalbagh glasshouse",
+  "city": "bengaluru"
+ },
+ "ulsoor-lake": {
+  "title": "File:Ulsoor Lake, Bangalore.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Ulsoor_Lake,_Bangalore.jpg",
+  "author": "Abhishek Kumar",
+  "license": "CC BY 2.0",
+  "subject": "Ulsoor Lake",
+  "city": "bengaluru"
+ },
+ "bangalore-fort": {
+  "title": "File:Old Bangalore Fort, Inside View.JPG",
+  "source": "https://commons.wikimedia.org/wiki/File:Old_Bangalore_Fort,_Inside_View.JPG",
+  "author": "Pavithrah",
+  "license": "CC BY-SA 3.0",
+  "subject": "Bangalore Fort",
+  "city": "bengaluru"
+ },
+ "tipu-palace": {
+  "title": "File:Tipu-sultan-palace bangalore.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Tipu-sultan-palace_bangalore.jpg",
+  "author": "युकेश at hi.wikipedia",
+  "license": "Public domain",
+  "subject": "Tipu Sultan’s Summer Palace",
+  "city": "bengaluru"
+ },
+ "vidhana-soudha": {
+  "title": "File:Vidhana Soudha LE.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Vidhana_Soudha_LE.jpg",
+  "author": "DeepanjanGhosh",
+  "license": "CC BY-SA 4.0",
+  "subject": "Vidhana Soudha",
+  "city": "bengaluru"
+ },
+ "indian-coffee-house": {
+  "title": "File:Indian Coffee House (Kolkata-College Street Coffee House) WP 20171224 10 31 36 Pro.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Indian_Coffee_House_(Kolkata-College_Street_Coffee_House)_WP_20171224_10_31_36_Pro.jpg",
+  "author": "খাঁ শুভেন্দু",
+  "license": "CC BY-SA 4.0",
+  "subject": "the Coffee House, College Street",
+  "city": "kolkata"
+ },
+ "college-street": {
+  "title": "File:Old second-hand books being sold by a shopkeeper at the College Street in Kolkata, West Bengal.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Old_second-hand_books_being_sold_by_a_shopkeeper_at_the_College_Street_in_Kolkata,_West_Bengal.jpg",
+  "author": "Billjones94",
+  "license": "CC BY-SA 4.0",
+  "subject": "College Street book market",
+  "city": "kolkata"
+ },
+ "dalhousie-square": {
+  "title": "File:Street Scene in BBD Bagh District - Kolkata (3).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Street_Scene_in_BBD_Bagh_District_-_Kolkata_(3).jpg",
+  "author": "Adam Jones",
+  "license": "CC BY-SA 2.0",
+  "subject": "BBD Bagh",
+  "city": "kolkata"
+ },
+ "kolkata-tram": {
+  "title": "File:Calcutta blue trams, Kolkata, India.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Calcutta_blue_trams,_Kolkata,_India.jpg",
+  "author": "Vyacheslav Argenberg",
+  "license": "CC BY 4.0",
+  "subject": "a Kolkata tram",
+  "city": "kolkata"
+ },
+ "new-market-kolkata": {
+  "title": "File:Fish market within the New Market, Kolkata 04.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Fish_market_within_the_New_Market,_Kolkata_04.jpg",
+  "author": "Kritzolina",
+  "license": "CC BY-SA 4.0",
+  "subject": "New Market",
+  "city": "kolkata"
+ },
+ "park-street": {
+  "title": "File:Park Street - Chowringhee Crossing - Kolkata 2015-02-18 2861.JPG",
+  "source": "https://commons.wikimedia.org/wiki/File:Park_Street_-_Chowringhee_Crossing_-_Kolkata_2015-02-18_2861.JPG",
+  "author": "Biswarup Ganguly",
+  "license": "CC BY 3.0",
+  "subject": "Park Street",
+  "city": "kolkata"
+ },
+ "south-park-street-cemetery": {
+  "title": "File:South Park Street Cemetery Kolkata (24455038378).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:South_Park_Street_Cemetery_Kolkata_(24455038378).jpg",
+  "author": "Ankur P from Pune, India",
+  "license": "CC BY 2.0",
+  "subject": "South Park Street Cemetery",
+  "city": "kolkata"
+ },
+ "princep-ghat": {
+  "title": "File:Princep Ghat 2.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Princep_Ghat_2.jpg",
+  "author": "Moonstruck001",
+  "license": "CC BY-SA 4.0",
+  "subject": "Princep Ghat",
+  "city": "kolkata"
+ },
+ "belur-math": {
+  "title": "File:Belur Math Howrah.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Belur_Math_Howrah.jpg",
+  "author": "Kinjal bose 78",
+  "license": "CC BY-SA 4.0",
+  "subject": "Belur Math",
+  "city": "kolkata"
+ },
+ "howrah-bridge": {
+  "title": "File:Howrah Bridge in Night 01.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Howrah_Bridge_in_Night_01.jpg",
+  "author": "Indrajit Das",
+  "license": "CC BY-SA 4.0",
+  "subject": "Howrah Bridge",
+  "city": "kolkata"
+ },
+ "chandni-chowk": {
+  "title": "File:Chandni Chowk, 2008 (02).JPG",
+  "source": "https://commons.wikimedia.org/wiki/File:Chandni_Chowk,_2008_(02).JPG",
+  "author": "Bahnfrend",
+  "license": "CC BY-SA 3.0",
+  "subject": "Chandni Chowk",
+  "city": "delhi"
+ },
+ "connaught-place": {
+  "title": "File:Columns at Connaught place.JPG",
+  "source": "https://commons.wikimedia.org/wiki/File:Columns_at_Connaught_place.JPG",
+  "author": "Arjuncm3",
+  "license": "CC BY-SA 3.0",
+  "subject": "Connaught Place",
+  "city": "delhi"
+ },
+ "nizamuddin-dargah": {
+  "title": "File:Hazrat Nizamuddin Dargah, Delhi (2017).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Hazrat_Nizamuddin_Dargah,_Delhi_(2017).jpg",
+  "author": "Nehasinha18",
+  "license": "CC BY-SA 4.0",
+  "subject": "Nizamuddin Dargah",
+  "city": "delhi"
+ },
+ "sanjay-van": {
+  "title": "File:Neelgai at Sanjay Van, New Delhi 07.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Neelgai_at_Sanjay_Van,_New_Delhi_07.jpg",
+  "author": "Ramanujam Meganathan",
+  "license": "CC0",
+  "subject": "Sanjay Van",
+  "city": "delhi"
+ },
+ "malleshwaram": {
+  "title": "File:Kadu Malleshwara Temple.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Kadu_Malleshwara_Temple.jpg",
+  "author": "Mythic Society Inscriptions 3D Scanning Project",
+  "license": "CC BY-SA 4.0",
+  "subject": "Malleshwaram",
+  "city": "bengaluru"
+ },
+ "lalbaug": {
+  "title": "File:Lalbaugcha Raja just outside its Pandal at Lalgaug, Mumbai.JPG",
+  "source": "https://commons.wikimedia.org/wiki/File:Lalbaugcha_Raja_just_outside_its_Pandal_at_Lalgaug,_Mumbai.JPG",
+  "author": "Karthik Nadar",
+  "license": "CC BY 3.0",
+  "subject": "Lalbaug",
+  "city": "mumbai"
+ },
+ "victoria-memorial": {
+  "title": "File:Victoria Memorial Kolkata at night.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Victoria_Memorial_Kolkata_at_night.jpg",
+  "author": "DeepanjanGhosh",
+  "license": "CC BY-SA 4.0",
+  "subject": "Victoria Memorial",
+  "city": "kolkata"
+ },
+ "maidan-kolkata": {
+  "title": "File:Footballstatuekolmaidan.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Footballstatuekolmaidan.jpg",
+  "author": "jackol",
+  "license": "CC BY 2.0",
+  "subject": "the Maidan",
+  "city": "kolkata"
+ },
+ "kumartuli": {
+  "title": "File:Making of Durga idol in Kumartuli 11.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Making_of_Durga_idol_in_Kumartuli_11.jpg",
+  "author": "Pinakpani",
+  "license": "CC BY-SA 4.0",
+  "subject": "Kumartuli",
+  "city": "kolkata"
+ },
+ "mullick-ghat": {
+  "title": "File:Mallick Ghat Flower Market, Kolkata 04.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Mallick_Ghat_Flower_Market,_Kolkata_04.jpg",
+  "author": "Bernard Gagnon",
+  "license": "CC BY-SA 3.0",
+  "subject": "Mullick Ghat flower market",
+  "city": "kolkata"
+ },
+ "dakshineswar": {
+  "title": "File:Dakshineswar Kali Temple, Dakshineswar, North 24 Parganas district, India.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Dakshineswar_Kali_Temple,_Dakshineswar,_North_24_Parganas_district,_India.jpg",
+  "author": "Ravi Dwivedi",
+  "license": "CC BY-SA 4.0",
+  "subject": "Dakshineswar temple",
+  "city": "kolkata"
+ },
+ "kr-market": {
+  "title": "File:K R Market(City Market), Bengaluru, Karnataka, India.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:K_R_Market(City_Market),_Bengaluru,_Karnataka,_India.jpg",
+  "author": "Heather Cowper",
+  "license": "CC BY 2.0",
+  "subject": "KR Market",
+  "city": "bengaluru"
  }
 }

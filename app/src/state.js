@@ -1,6 +1,9 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
+import { uiTokens } from './lib/theme.js';
 import { MOODS, moodById, ATTRS } from './data/moods.js';
-import { SEED_PLACES, replacePlaces, placeById } from './data/places.js';
+import { SEED_PLACES, replacePlaces, placeById, setCurrentCity, keepExternal } from './data/places.js';
+import { RADII, useHere, cityAt } from './lib/nearby.js';
+import { cityById, inCity, cityOfDistrict } from './data/cities/index.js';
 import { TRAILS } from './data/trails.js';
 import { seedUsers, seedCollections, seedExperiences, seedFlags, seedUserData, seedUserTrails, seedEvents } from './data/seed.js';
 
@@ -10,16 +13,39 @@ import { seedUsers, seedCollections, seedExperiences, seedFlags, seedUserData, s
  * out of plain sight but is NOT real security: anyone with the device can read the data.
  */
 
-const LS = 'locus:v2';
+const LS = 'locus:v3';
+const LS_V2 = 'locus:v2'; // the single-city (Mumbai) store, migrated on first load
 const DAY = 86400000;
 const dayKey = (t) => new Date(t).toISOString().slice(0, 10);
 
-const load = () => {
+const read = (k) => {
   try {
-    return JSON.parse(localStorage.getItem(LS));
+    return JSON.parse(localStorage.getItem(k));
   } catch {
     return null;
   }
+};
+
+// v2 -> v3: everything people made is kept. Their places were all Mumbai's, so they are
+// tagged with it (and Mumbai stays their city); the other cities' seed places are added.
+function migrateV2(old) {
+  const known = new Set(old.places.map((p) => p.id));
+  const fresh = freshState();
+  const seedExp = new Set(old.experiences.map((e) => e.id));
+  return {
+    ...old,
+    v: 3,
+    cityId: 'mumbai',
+    places: [...old.places.map((p) => ({ ...p, cityId: p.cityId || 'mumbai' })), ...SEED_PLACES.filter((p) => !known.has(p.id))],
+    experiences: [...old.experiences, ...fresh.experiences.filter((e) => !seedExp.has(e.id) && placeById[e.placeId]?.cityId !== 'mumbai')],
+  };
+}
+
+const load = () => {
+  const s = read(LS);
+  if (s?.v === 3) return s;
+  const old = read(LS_V2);
+  return old?.v === 2 && Array.isArray(old.places) ? migrateV2(old) : null;
 };
 
 function freshState() {
@@ -30,8 +56,11 @@ function freshState() {
     (metrics[k] ||= {})[e.type] = e.n;
   }
   return {
-    v: 2,
+    v: 3,
     moodId: 'slow',
+    cityId: null, // chosen by the visitor; nothing is assumed
+    scope: 'near', // 'near': places around the visitor, anywhere; 'city': one LOCUS city
+    radiusKm: 2,
     session: null,
     users: seedUsers(now),
     places: SEED_PLACES,
@@ -47,7 +76,12 @@ function freshState() {
 }
 
 let state = load();
-if (!state || state.v !== 2) state = freshState();
+if (!state || state.v !== 3) state = freshState();
+if (state.cityId && !cityById[state.cityId]) state.cityId = null;
+// stores from before "near me" existed keep browsing the city they had chosen
+if (state.scope !== 'near' && state.scope !== 'city') state.scope = state.cityId ? 'city' : 'near';
+if (!RADII.includes(state.radiusKm)) state.radiusKm = 2;
+setCurrentCity(state.cityId);
 state.tune = null;
 state.storageError = false;
 replacePlaces(state.places);
@@ -115,6 +149,27 @@ export const store = {
   get: () => state,
   subscribe: (f) => (subs.add(f), () => subs.delete(f)),
 
+  // city
+  setCity: (cityId) => {
+    if (!cityById[cityId] || (cityId === state.cityId && state.scope === 'city')) return;
+    setCurrentCity(cityId);
+    set({ cityId, scope: 'city' });
+  },
+  // look around the visitor instead of inside one city; the last city is remembered
+  setNear: () => {
+    if (state.scope !== 'near') set({ scope: 'near' });
+  },
+  setRadius: (km) => {
+    if (RADII.includes(km) && km !== state.radiusKm) set({ radiusKm: km });
+  },
+  // the city a visitor is standing in becomes the current one (for trails and photos)
+  // without leaving "near me"
+  noteCity: (cityId) => {
+    if (!cityById[cityId] || cityId === state.cityId) return;
+    setCurrentCity(cityId);
+    set({ cityId });
+  },
+
   // mood
   setMood: (moodId, { log = false, query = '' } = {}) => {
     set({ moodId, tune: null });
@@ -158,6 +213,8 @@ export const store = {
       set({ users: state.users.map((u) => (u.id === user.id ? { ...u, passHash, seedPassword: undefined } : u)) });
     }
     set({ session: user.id });
+    // someone who has not picked a city yet starts in their home neighbourhood's
+    if (!state.cityId && user.home && cityOfDistrict(user.home)) store.setCity(cityOfDistrict(user.home));
     track('session');
     return { user };
   },
@@ -213,6 +270,7 @@ export const store = {
     }
     for (const k of ['favMoods', 'home', 'budget', 'onboarded', 'publicProfile', 'activities']) if (k in patch) next[k] = patch[k];
     set({ users: state.users.map((x) => (x.id === u.id ? next : x)) });
+    if ('home' in patch && !state.cityId && cityOfDistrict(patch.home)) store.setCity(cityOfDistrict(patch.home));
     return { ok: true };
   },
   deleteAccount() {
@@ -233,6 +291,7 @@ export const store = {
   toggleSaved(placeId) {
     if (!state.session) return false;
     const on = myData().saved.includes(placeId);
+    keepExternal(placeId);
     patchMyData((d) => ({ saved: on ? d.saved.filter((x) => x !== placeId) : [placeId, ...d.saved] }));
     if (!on) track('save');
     return !on;
@@ -240,10 +299,12 @@ export const store = {
   toggleVisited(placeId) {
     if (!state.session) return false;
     const on = myData().visited.includes(placeId);
+    keepExternal(placeId);
     patchMyData((d) => ({ visited: on ? d.visited.filter((x) => x !== placeId) : [placeId, ...d.visited] }));
     return !on;
   },
   logView(placeId) {
+    keepExternal(placeId);
     track('view_place');
     patchMyData((d) => ({ history: [{ placeId, at: Date.now() }, ...(d.history || []).filter((h) => h.placeId !== placeId)].slice(0, 40) }));
   },
@@ -254,6 +315,7 @@ export const store = {
     if (!state.session) return null;
     name = clean(name, 60);
     if (!name) return null;
+    places.forEach(keepExternal);
     const c = { id: uid('c'), owner: state.session, name, description: clean(description, 280), mood: mood || state.moodId, places, cover: places[0] || null, public: !!pub, createdAt: Date.now(), updatedAt: Date.now() };
     set({ collections: [c, ...state.collections] });
     track('collection_create');
@@ -276,6 +338,7 @@ export const store = {
     const c = state.collections.find((x) => x.id === id);
     if (!c || c.owner !== state.session) return;
     const on = c.places.includes(placeId);
+    keepExternal(placeId);
     const places = on ? c.places.filter((p) => p !== placeId) : [...c.places, placeId];
     const cover = places.includes(c.cover) ? c.cover : places[0] || null;
     set({ collections: state.collections.map((x) => (x.id === id ? { ...x, places, cover, updatedAt: Date.now() } : x)) });
@@ -320,6 +383,7 @@ export const store = {
     text = clean(text, 600);
     if (text.length < 20) return { error: 'Say a little more: at least 20 characters about how it felt.' };
     if (!placeById[placeId]) return { error: 'Pick a place.' };
+    keepExternal(placeId);
     const published = state.experiences.filter((e) => e.userId === u.id && e.status === 'published').length;
     const suspicious = /(https?:\/\/|www\.|\.com\b|whatsapp|call now|discount|promo code)/i.test(text);
     // first-time contributors and anything with links go to moderation
@@ -366,13 +430,16 @@ export const store = {
     if (!store.isAdmin()) return { error: 'Admins only.' };
     const name = clean(place.name, 60);
     if (!name) return { error: 'A place needs a name.' };
-    if (!(place.lat > 18.88 && place.lat < 19.3 && place.lon > 72.77 && place.lon < 73.0)) return { error: 'Location must be inside Mumbai (lat 18.88–19.30, lon 72.77–73.00).' };
+    const city = cityById[cityOfDistrict(place.districtCode)];
+    if (!city) return { error: 'Pick a neighbourhood.' };
+    const b = city.bbox;
+    if (!inCity(city, place)) return { error: `Location must be inside ${city.name} (lat ${b.latMin.toFixed(2)}–${b.latMax.toFixed(2)}, lon ${b.lonMin.toFixed(2)}–${b.lonMax.toFixed(2)}).` };
     const attrs = Object.fromEntries(ATTRS.map((a) => [a.key, Math.max(0, Math.min(1, Number(place.attrs[a.key]) || 0))]));
-    const clean_ = { ...place, name, kind: clean(place.kind, 40) || 'Place', note: clean(place.note, 280), attrs, checked: new Date().toISOString().slice(0, 10), source: 'curated' };
+    const clean_ = { ...place, cityId: city.id, name, kind: clean(place.kind, 40) || 'Place', note: clean(place.note, 280), attrs, checked: new Date().toISOString().slice(0, 10), source: 'curated' };
     let places;
     if (place.id && state.places.some((p) => p.id === place.id)) places = state.places.map((p) => (p.id === place.id ? { ...p, ...clean_ } : p));
     else {
-      if (state.places.length >= 64) return { error: 'The map holds up to 64 places. Archive one first.' };
+      if (state.places.filter((p) => p.cityId === city.id).length >= 64) return { error: `The ${city.name} map holds up to 64 places. Archive one first.` };
       const code = place.districtCode;
       const n = state.places.filter((p) => p.districtCode === code).length + 1;
       places = [...state.places, { ...clean_, id: `${code.toLowerCase()}-${n}-${Date.now().toString(36).slice(-3)}`, code: `${code}·${String(n * 7 + state.places.length).padStart(2, '0')}` }];
@@ -411,6 +478,29 @@ export const useMe = () => useStore((s) => s.users.find((u) => u.id === s.sessio
 const EMPTY = { saved: [], visited: [], savedTrails: [], history: [], discoveries: [] };
 export const useMyData = () => useStore((s) => s.userData[s.session || 'anon'] || EMPTY);
 
+// The city being browsed (null until the visitor picks one).
+export const useCity = () => {
+  const cityId = useStore((s) => s.cityId);
+  return cityById[cityId] || null;
+};
+
+// Where LOCUS is looking: around the visitor ('near me', anywhere) or inside one city.
+// near: true  → here (rounded position, or null until they share it), radiusKm, status
+// near: false → city (the LOCUS city chosen)
+// lastCity is the city most recently browsed or stood in (for trails and photographs).
+export const useScope = () => {
+  const scope = useStore((s) => s.scope);
+  const radiusKm = useStore((s) => s.radiusKm);
+  const lastCity = useCity();
+  const { here, status } = useHere();
+  const near = scope === 'near';
+  const standing = near ? cityAt(here) : null;
+  useEffect(() => {
+    if (standing) store.noteCity(standing.id);
+  }, [standing]);
+  return { near, here: near ? here : null, status, radiusKm, city: near ? null : lastCity, lastCity: standing || lastCity, standing };
+};
+
 export const useMood = () => {
   const moodId = useStore((s) => s.moodId);
   const tune = useStore((s) => s.tune);
@@ -418,19 +508,20 @@ export const useMood = () => {
   return { mood, target: tune || mood.target, tuned: !!tune };
 };
 
-export const allTrails = (s = state) => [...TRAILS.map((t) => ({ ...t, owner: null, public: true, curated: true })), ...s.userTrails];
+export const allTrails = (s = state) => [...TRAILS.map((t) => ({ ...t, owner: null, public: true, curated: true })), ...s.userTrails.map((t) => ({ ...t, cityId: t.cityId || placeById[t.stops?.[0]]?.cityId || 'mumbai' }))];
+// Trails in the current city (or a given one).
+export const cityTrails = (cityId = state.cityId, s = state) => allTrails(s).filter((t) => !cityId || t.cityId === cityId);
 export const trailById = (id, s = state) => allTrails(s).find((t) => t.id === id);
 
 // Paint the active mood onto the document as CSS custom properties.
 export function applyMoodToDocument(mood) {
   const r = document.documentElement.style;
-  mood.ramp.forEach((c, i) => r.setProperty(`--r${i}`, c));
-  r.setProperty('--ink', mood.ink);
-  r.setProperty('--wdth', mood.wdth);
-  r.setProperty('--wght', mood.wght);
+  const t = uiTokens(mood);
+  for (let i = 0; i <= 6; i++) r.setProperty(`--r${i}`, t[`r${i}`]);
+  r.setProperty('--ink', t.ink);
   document.documentElement.dataset.mood = mood.id;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', mood.ramp[6]);
+  if (meta) meta.setAttribute('content', t.r6);
 }
 
 export { MOODS };

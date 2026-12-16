@@ -1,10 +1,10 @@
-import { COAST, BOUNDS } from '../data/mumbai.js';
+import { BOUNDS } from '../data/cities/index.js';
 
-// Still map for browsers without WebGL: coastline plus stepped rings per match.
-export default function FallbackMap({ ranked }) {
+// Still map for browsers without WebGL: the city's outline plus stepped rings per match.
+export default function FallbackMap({ ranked, outline }) {
   const W = BOUNDS.x1 - BOUNDS.x0;
   const H = BOUNDS.y1 - BOUNDS.y0;
-  const d = COAST.map(([x, y], i) => `${i ? 'L' : 'M'}${(x - BOUNDS.x0).toFixed(3)} ${(y - BOUNDS.y0).toFixed(3)}`).join(' ') + 'Z';
+  const d = outline.map(([x, y], i) => `${i ? 'L' : 'M'}${(x - BOUNDS.x0).toFixed(3)} ${(y - BOUNDS.y0).toFixed(3)}`).join(' ') + 'Z';
   return (
     <svg className="fallback-map" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <rect width={W} height={H} fill="var(--r6)" />

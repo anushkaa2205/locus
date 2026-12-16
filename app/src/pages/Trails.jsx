@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Page, PageHead, Avatar, useNeedLogin } from '../components/Shell.jsx';
 import StreetMap from '../components/StreetMap.jsx';
@@ -6,10 +6,11 @@ import { PlacePlate } from '../components/Visuals.jsx';
 import { MoodChip, Empty } from '../components/PlaceBits.jsx';
 import { Arrow, Bookmark, Play, Plus, Share, Edit, Trash, Close, Route } from '../components/Icons.jsx';
 import { MOODS, moodById, moodName } from '../data/moods.js';
-import { PLACES, placeById } from '../data/places.js';
-import { COAST } from '../data/mumbai.js';
+import { cityPlaces, placeById } from '../data/places.js';
+import { cityById, DEFAULT_CITY } from '../data/cities/index.js';
 import { km, fmtKm, matchScore } from '../lib/match.js';
-import { store, useMe, useMyData, useStore, allTrails } from '../state.js';
+import { store, useMe, useMyData, useStore, useCity, useScope, allTrails } from '../state.js';
+import { NeedCity } from '../components/CityPicker.jsx';
 import { toast } from '../lib/toast.js';
 
 export function trailStats(t) {
@@ -19,13 +20,15 @@ export function trailStats(t) {
   return { places: ps, km: d, stops: ps.length };
 }
 
-// A quick sketch of the route over the coastline, framed on its stops.
+// A quick sketch of the route over the city's outline (and its river), framed on its stops.
 export function RouteSketch({ trail, className = '' }) {
   const ps = trail.stops.map((id) => placeById[id]).filter(Boolean);
   if (ps.length < 2) return <span className={`sketch ${className}`} />;
   const xs = ps.map((p) => p.x);
   const ys = ps.map((p) => p.y);
-  const pad = 0.25;
+  // pad with the route's own spread, so a short walk in a large city is not drawn as a dot
+  const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+  const pad = Math.min(0.25, Math.max(0.025, span * 0.4));
   let vx = Math.min(...xs) - pad;
   let vy = Math.min(...ys) - pad;
   let vw = Math.max(...xs) - vx + pad;
@@ -41,7 +44,9 @@ export function RouteSketch({ trail, className = '' }) {
     vh = nh;
   }
   const k = vw / 100;
-  const coast = COAST.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ') + 'Z';
+  const geo = (cityById[ps[0].cityId] || cityById[DEFAULT_CITY]).geo;
+  const coast = geo.outline.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ') + 'Z';
+  const rivers = geo.rivers.map((r) => ({ w: r.w, d: r.pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ') }));
   const route = ps.reduce((d, s, i) => {
     if (!i) return `M${s.x} ${s.y}`;
     const p = ps[i - 1];
@@ -56,6 +61,9 @@ export function RouteSketch({ trail, className = '' }) {
         <path key={i} d={coast} className="sketch-ring" strokeWidth={k * 0.3} transform={`translate(${i * k * 1.4} ${-i * k * 0.9})`} />
       ))}
       <path d={coast} className="sketch-land" strokeWidth={k * 0.35} />
+      {rivers.map((r, i) => (
+        <path key={`r${i}`} d={r.d} className="sketch-river" strokeWidth={Math.max(r.w * 2, k * 1.4)} />
+      ))}
       <path d={route} className="sketch-route" strokeWidth={k * 0.9} />
       {ps.map((s, i) => (
         <g key={s.id} transform={`translate(${s.x} ${s.y})`}>
@@ -96,7 +104,11 @@ export default function Trails() {
   const [mood, setMood] = useState('');
   const need = useNeedLogin();
   const nav = useNavigate();
-  const trails = useMemo(() => allTrails({ userTrails }), [userTrails]);
+  const sc = useScope();
+  // near me: the trails of the city the visitor is standing in, if it is one LOCUS knows
+  const city = sc.near ? sc.standing : sc.city;
+  const trails = useMemo(() => allTrails({ userTrails }).filter((t) => t.cityId === city?.id), [userTrails, city]);
+  if (!city) return <NeedCity title="Trails" what="trails" note={sc.near ? 'Trails are walked and written by LOCUS, so far in four cities. Pick one to see its walks; you can switch back to Near me from the top of the page.' : undefined} />;
   const curated = trails.filter((t) => t.curated && (!mood || t.mood === mood));
   const community = trails.filter((t) => !t.curated && t.public && (!mood || t.mood === mood));
   const featured = trails[0];
@@ -108,8 +120,8 @@ export default function Trails() {
       <section className="feat" style={{ '--c0': fm.ramp[0], '--c1': fm.ramp[1], '--c2': fm.ramp[2], '--c3': fm.ramp[3], '--c4': fm.ramp[4], '--c5': fm.ramp[5], '--c6': fm.ramp[6] }}>
         <div className="wrap feat-grid">
           <div className="feat-copy">
-            <p className="kicker kicker--light">Featured trail · {fm.name}</p>
             <h1 className="display feat-h">{featured.name}</h1>
+            <p className="kicker">Featured trail · {fm.name}</p>
             <p className="feat-sum serif-em">{featured.summary}</p>
             <ol className="feat-stops">
               {fst.places.map((p, i) => (
@@ -122,7 +134,7 @@ export default function Trails() {
               {fst.stops} stops · {fmtKm(fst.km)} · {featured.span}
             </p>
             <div className="row-actions">
-              <Link to={`/trails/${featured.id}`} className="btn btn--pale">
+              <Link to={`/trails/${featured.id}`} className="btn btn--ink">
                 Follow this trail <Arrow width={18} height={18} />
               </Link>
             </div>
@@ -196,6 +208,9 @@ export function TrailDetail() {
   const nav = useNavigate();
   const [sel, setSel] = useState(null);
   const mine = me && t && t.owner === me.id;
+  useEffect(() => {
+    if (t?.cityId) store.setCity(t.cityId);
+  }, [t?.cityId]);
   if (!t || (!t.public && !mine))
     return (
       <Page title="Trail not found">
@@ -218,10 +233,10 @@ export function TrailDetail() {
           <Link to="/trails" className="back">
             ← All trails
           </Link>
+          <h1 className="display td-h">{t.name}</h1>
           <p className="kicker">
             <MoodChip id={t.mood} /> {t.curated ? 'Curated by LOCUS' : owner ? <>Made by <Link to={`/u/${owner.handle}`}>{owner.name}</Link></> : 'Member trail'}
           </p>
-          <h1 className="display td-h">{t.name}</h1>
           <p className="td-sum serif-em">{t.summary}</p>
           <dl className="td-stats">
             <div>
@@ -331,6 +346,7 @@ export function TrailEditor() {
   const [pub, setPub] = useState(existing?.public ?? true);
   const [q, setQ] = useState('');
   const [err, setErr] = useState('');
+  const current = useCity();
   if (id && (!existing || existing.owner !== me?.id))
     return (
       <Page title="Not allowed">
@@ -342,7 +358,9 @@ export function TrailEditor() {
   const m = moodById[mood];
   const draft = { stops };
   const st = trailStats(draft);
-  const opts = PLACES.filter((p) => !p.archived && !stops.includes(p.id) && (!q || `${p.name} ${p.district} ${p.kind}`.toLowerCase().includes(q.toLowerCase())))
+  // a trail stays in one city: the city of its first stop, else the one being browsed
+  const tripCity = placeById[stops[0]]?.cityId || current?.id || DEFAULT_CITY;
+  const opts = cityPlaces(tripCity).filter((p) => !p.archived && !stops.includes(p.id) && (!q || `${p.name} ${p.district} ${p.kind}`.toLowerCase().includes(q.toLowerCase())))
     .map((p) => ({ p, s: matchScore(p, m.target, m) }))
     .sort((a, b) => b.s - a.s)
     .slice(0, 8);
@@ -358,7 +376,7 @@ export function TrailEditor() {
   };
   return (
     <Page title={id ? 'Edit trail' : 'Create a trail'} className="te">
-      <PageHead kicker="Your trail" title={id ? 'Edit trail' : <>String places into <em className="serif-em">one feeling.</em></>} sub="Pick a mood, then add two to eight stops in the order you'd walk them." />
+      <PageHead title={id ? 'Edit trail' : <>String places into <em className="serif-em">one feeling.</em></>} sub="Pick a mood, then add two to eight stops in the order you'd walk them." />
       <div className="wrap te-grid">
         <form
           className="card te-form"

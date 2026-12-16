@@ -5,9 +5,9 @@ import { ExperienceCard, ExperienceForm, isRecent } from '../components/Experien
 import { PlacePlate } from '../components/Visuals.jsx';
 import { Empty } from '../components/PlaceBits.jsx';
 import { Camera } from '../components/Icons.jsx';
-import { MOODS, moodName, band } from '../data/moods.js';
-import { placeById } from '../data/places.js';
-import { useMe, useStore } from '../state.js';
+import { MOODS, moodName, moodById, band } from '../data/moods.js';
+import { placeById, moodPhoto } from '../data/places.js';
+import { useMe, useStore, useCity } from '../state.js';
 
 export default function Community() {
   const exps = useStore((s) => s.experiences);
@@ -17,6 +17,9 @@ export default function Community() {
   const [mood, setMood] = useState('');
   const [photos, setPhotos] = useState(false);
   const [recentOnly, setRecentOnly] = useState(false);
+  const city = useCity();
+  const [allCities, setAllCities] = useState(false);
+  const inScope = (e) => allCities || !city || placeById[e.placeId]?.cityId === city.id;
   const [writing, setWriting] = useState(false);
   const [editing, setEditing] = useState(null);
 
@@ -24,11 +27,13 @@ export default function Community() {
     () =>
       exps
         .filter((e) => (e.status === 'published' || e.userId === me?.id) && placeById[e.placeId])
+        .filter(inScope)
         .filter((e) => !mood || e.moods.includes(mood))
         .filter((e) => !photos || e.photos?.length || placeById[e.placeId].photo)
         .filter((e) => !recentOnly || isRecent(e))
         .sort((a, b) => b.createdAt - a.createdAt),
-    [exps, me, mood, photos, recentOnly]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [exps, me, mood, photos, recentOnly, city, allCities]
   );
   const contributors = useMemo(() => {
     const n = {};
@@ -40,10 +45,23 @@ export default function Community() {
       .slice(0, 5);
   }, [exps, users]);
   const recent = exps.filter((e) => e.status === 'published' && isRecent(e)).sort((a, b) => b.visitedAt - a.visitedAt).slice(0, 5);
+  // A mosaic of the places members wrote about most recently, one tile per place.
+  const mosaic = useMemo(() => {
+    const seen = new Set();
+    return exps
+      .filter((e) => e.status === 'published' && inScope(e))
+      .sort((a, b) => b.visitedAt - a.visitedAt)
+      .map((e) => placeById[e.placeId])
+      .filter((p) => p?.photo && !seen.has(p.id) && seen.add(p.id))
+      .slice(0, 5);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [exps, city, allCities]);
+  const favMood = moodById[me?.favMoods?.[0]];
+  const band0 = favMood ? moodPhoto(favMood, city?.id) : 'marine-drive';
 
   return (
     <Page title="Community" className="comm">
-      <PageHead kicker="Community" title={<>How it <em className="serif-em">felt</em>, not how many stars.</>} sub="Members share what a place was like when they went: the noise, the crowd, the time of day, and a few honest sentences. Every experience here is sample content.">
+      <PageHead title={<>How it <em className="serif-em">felt</em>, not how many stars.</>} sub="Members share what a place was like when they went: the noise, the crowd, the time of day, and a few honest sentences. Every experience here is sample content.">
         <button
           type="button"
           className="btn btn--ink"
@@ -56,6 +74,16 @@ export default function Community() {
           <Camera width={18} height={18} /> Share an experience
         </button>
       </PageHead>
+      {mosaic.length >= 5 && (
+        <div className="wrap comm-mosaic" aria-label="Places members wrote about lately">
+          {mosaic.map((p) => (
+            <Link key={p.id} to={`/places/${p.id}`} className="comm-mosaic-tile" aria-label={p.name} viewTransition>
+              <img src={p.photoSm} alt="" loading="lazy" decoding="async" />
+              <span>{p.name}</span>
+            </Link>
+          ))}
+        </div>
+      )}
       <div className="wrap comm-grid">
         <div className="comm-feed">
           {(writing || editing) && (
@@ -82,6 +110,11 @@ export default function Community() {
               ))}
             </div>
             <div className="chip-row">
+              {city && (
+                <button type="button" className={`chip-btn ${allCities ? 'is-on' : ''}`} aria-pressed={allCities} onClick={() => setAllCities((x) => !x)}>
+                  All cities
+                </button>
+              )}
               <button type="button" className={`chip-btn ${recentOnly ? 'is-on' : ''}`} aria-pressed={recentOnly} onClick={() => setRecentOnly((x) => !x)}>
                 Last 14 days
               </button>
@@ -115,7 +148,10 @@ export default function Community() {
         <aside className="comm-side">
           {me && (
             <div className="card me-card">
-              <Avatar user={me} size={56} />
+              <span className="me-card-band" aria-hidden="true">
+                <img src={`/photos/sm/${band0}.jpg`} alt="" loading="lazy" />
+              </span>
+              <Avatar user={me} size={64} />
               <p className="me-card-name">{me.name}</p>
               <p className="hint">@{me.handle}</p>
               <p className="me-card-n">

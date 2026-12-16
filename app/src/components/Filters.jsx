@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { ACTIVITIES, band } from '../data/moods.js';
 import { SLOTS } from '../data/places.js';
-import { ORIGINS, km, inMumbai, crowdBySlot, isGem } from '../lib/match.js';
+import { originsOf, km, inCity, crowdBySlot, isGem } from '../lib/match.js';
+import { useCity, useScope } from '../state.js';
+import { RadiusChips } from './CityPicker.jsx';
 import { Pin, Gem } from './Icons.jsx';
 
 export const NO_FILTERS = { maxPrice: 4, origin: null, maxKm: 0, noise: 'any', crowd: 'any', env: 'any', activity: '', time: '', gems: false };
@@ -21,7 +23,7 @@ const LEVEL = { quiet: 0.34, moderate: 0.67 };
 
 export function applyFilters(list, f) {
   return list
-    .map((r) => ({ ...r, distance: f.origin ? km(f.origin, r.place) : null }))
+    .map((r) => ({ ...r, distance: f.origin ? km(f.origin, r.place) : (r.distance ?? null) }))
     .filter(({ place: p, distance }) => {
       if (p.price > f.maxPrice) return false;
       if (f.origin && f.maxKm && distance > f.maxKm) return false;
@@ -39,19 +41,22 @@ export function applyFilters(list, f) {
 }
 
 // Where distances are measured from: the person's location (if they share it and are in
-// Mumbai) or a neighbourhood they pick. Missing location is handled, never assumed.
+// the city being browsed) or a neighbourhood they pick. Missing location is handled, never assumed.
 export function OriginPicker({ value, onChange }) {
   const [msg, setMsg] = useState('');
+  const city = useCity();
+  const origins = originsOf(city?.id);
   const locate = () => {
     if (!navigator.geolocation) return setMsg('This browser cannot share a location. Pick a neighbourhood instead.');
     setMsg('Finding you…');
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const p = { lat: pos.coords.latitude, lon: pos.coords.longitude };
-        if (!inMumbai(p)) {
-          setMsg('You seem to be outside Mumbai, so distances are measured from Churchgate instead.');
-          const o = ORIGINS.find((x) => x.code === 'CHG');
-          onChange({ ...o, label: 'Churchgate' });
+        if (!city || !inCity(city.id, p)) {
+          const o = origins.find((x) => x.code === city?.hub) || origins[0];
+          if (!o) return setMsg('Pick a city first.');
+          setMsg(`You seem to be outside ${city.name}, so distances are measured from ${o.name} instead.`);
+          onChange({ ...o, label: o.name });
         } else {
           setMsg('');
           onChange({ ...p, code: 'me', label: 'Your location' });
@@ -72,14 +77,14 @@ export function OriginPicker({ value, onChange }) {
           className="sel"
           value={value?.code || ''}
           onChange={(e) => {
-            const o = ORIGINS.find((x) => x.code === e.target.value);
+            const o = origins.find((x) => x.code === e.target.value);
             onChange(o ? { ...o, label: o.name } : null);
             setMsg('');
           }}
         >
-          <option value="">Anywhere in Mumbai</option>
+          <option value="">Anywhere in {city?.name || 'the city'}</option>
           {value?.code === 'me' && <option value="me">Your location</option>}
-          {ORIGINS.map((o) => (
+          {origins.map((o) => (
             <option key={o.code} value={o.code}>
               Near {o.name}
             </option>
@@ -116,12 +121,13 @@ function Seg({ label, value, options, onChange, name }) {
 
 export function FilterFields({ value: f, onChange, compact = false }) {
   const up = (k, v) => onChange({ ...f, [k]: v });
+  const { near } = useScope();
   return (
     <div className={`filters ${compact ? 'filters--compact' : ''}`}>
       <div className="fgroup">
-        <span className="label">Distance</span>
-        <OriginPicker value={f.origin} onChange={(o) => onChange({ ...f, origin: o, maxKm: o ? f.maxKm || 5 : 0 })} />
-        {f.origin && (
+        <span className="label">{near ? 'How far from you' : 'Distance'}</span>
+        {near ? <RadiusChips /> : <OriginPicker value={f.origin} onChange={(o) => onChange({ ...f, origin: o, maxKm: o ? f.maxKm || 5 : 0 })} />}
+        {!near && f.origin && (
           <label className="range-row">
             <span>Within</span>
             <input type="range" min="1" max="25" step="1" value={f.maxKm || 25} onChange={(e) => up('maxKm', +e.target.value)} aria-label="Maximum distance in kilometres" />

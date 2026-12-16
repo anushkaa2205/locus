@@ -4,10 +4,10 @@ import { usePageTitle } from '../components/Shell.jsx';
 import MoodCards from '../components/MoodCards.jsx';
 import { Mark, Arrow } from '../components/Icons.jsx';
 import { ACTIVITIES, moodById } from '../data/moods.js';
-import { DISTRICTS } from '../data/places.js';
 import { DEMO_ACCOUNTS } from '../data/seed.js';
 import { store, useMe, useMood, passwordProblem } from '../state.js';
 import { toast } from '../lib/toast.js';
+import { DistrictOptions } from '../components/CityPicker.jsx';
 
 const safeNext = (n) => (n && n.startsWith('/') && !n.startsWith('//') ? n : '/discover');
 
@@ -42,8 +42,8 @@ function AuthFrame({ title, kicker, children, aside }) {
           <span className="brand-word">LOCUS</span>
         </Link>
         <div className="auth-box">
-          {kicker && <p className="kicker">{kicker}</p>}
           <h1 className="display auth-h">{title}</h1>
+          {kicker && <p className="kicker">{kicker}</p>}
           {children}
         </div>
         <p className="auth-foot hint">Demo app: accounts and data are stored only in this browser. Passwords are hashed, but this is not production security.</p>
@@ -321,10 +321,10 @@ export function Onboarding() {
       <main className="wrap onb-main">
         {step === 0 ? (
           <>
-            <p className="kicker">Hello, {me.name.split(' ')[0]}</p>
             <h1 className="display onb-h">
               LOCUS starts with <em className="serif-em">how you want to feel.</em>
             </h1>
+            <p className="kicker">Hello, {me.name.split(' ')[0]}</p>
             <p className="onb-sub">Pick the moods you reach for most. Each one becomes six readings (noise, crowd, social energy, nature, light and setting) and we rank places by how close they sit. Choose any you like; you can change them later.</p>
             <MoodCards value={favs} onChange={setFavs} multi label="Your favourite moods" size="md" />
             <div className="onb-actions">
@@ -335,10 +335,10 @@ export function Onboarding() {
           </>
         ) : (
           <>
-            <p className="kicker">Almost there</p>
             <h1 className="display onb-h">
               A few <em className="serif-em">practical</em> things.
             </h1>
+            <p className="kicker">Almost there</p>
             <div className="onb-prefs">
               <fieldset className="field">
                 <legend className="label">What do you like doing when you go somewhere?</legend>
@@ -357,11 +357,7 @@ export function Onboarding() {
                 <span className="label">Where do you usually start from?</span>
                 <select className="sel" value={home} onChange={(e) => setHome(e.target.value)}>
                   <option value="">I'd rather not say</option>
-                  {Object.entries(DISTRICTS).map(([k, d]) => (
-                    <option key={k} value={k}>
-                      {d.name}
-                    </option>
-                  ))}
+                  <DistrictOptions />
                 </select>
               </label>
               <fieldset className="seg">

@@ -9,6 +9,23 @@ import { useNeedLogin } from './Shell.jsx';
 import { PlacePlate } from './Visuals.jsx';
 import { Bookmark, Gem, Plus, Check, Shield } from './Icons.jsx';
 
+// "Park · Shivaji Nagar · 650 m" (places found nearby often have no neighbourhood name)
+export const placeSub = (place, distance) => [place.kind, place.district, distance != null ? fmtKm(distance) : null].filter(Boolean).join(' · ');
+
+const PHRASE = { noise: ['quiet', 'a low hum', 'loud'], crowd: ['rarely crowded', 'moderately busy', 'busy'], nature: ['bare', 'some green', 'green'], open: ['indoors', 'indoor and outdoor', 'open air'] };
+const word = (k, v) => PHRASE[k][v < 0.34 ? 0 : v < 0.67 ? 1 : 2];
+// Says that a place's readings are an estimate, and from what.
+export function EstimateNote({ place, long = false }) {
+  const a = place.attrs;
+  const kind = (place.basis || place.kind).toLowerCase();
+  return (
+    <p className="estimate">
+      Readings estimated from OpenStreetMap: {/^[aeiou]/.test(kind) ? 'an' : 'a'} {kind}, so likely {word('noise', a.noise)}, {word('crowd', a.crowd)}, {word('open', a.open)}.
+      {long && ' LOCUS has not visited it; how it really feels can differ.'}
+    </p>
+  );
+}
+
 export function MoodChip({ id, small, as: Tag = 'span', ...rest }) {
   const m = moodById[id];
   if (!m) return null;
@@ -131,13 +148,26 @@ export function CollectPicker({ place }) {
   );
 }
 
+// Name the clicked photo so the view transition morphs it into the place page's hero.
+export function markMorph(e) {
+  document.querySelectorAll('[data-morph]').forEach((n) => {
+    n.style.viewTransitionName = '';
+    delete n.dataset.morph;
+  });
+  const img = e.currentTarget.querySelector('img');
+  if (img) {
+    img.style.viewTransitionName = 'place-photo';
+    img.dataset.morph = '';
+  }
+}
+
 export function PlaceTile({ place, match, why = [], distance, rank, onHover }) {
   return (
     <article className="tile" onPointerEnter={() => onHover?.(place.id)} onPointerLeave={() => onHover?.(null)}>
-      <Link to={`/places/${place.id}`} className="tile-link">
+      <Link to={`/places/${place.id}`} className="tile-link" viewTransition onClick={markMorph}>
         <span className="tile-photo">
           <PlacePlate place={place} sizes="(max-width: 700px) 92vw, 30vw" />
-          {rank != null && <span className="tile-rank">{rank}</span>}
+          {rank != null && <span className="tile-rank">{String(rank).padStart(2, '0')}</span>}
           {isGem(place) && (
             <span className="tile-gem">
               <Gem width={14} height={14} /> Hidden gem
@@ -155,8 +185,7 @@ export function PlaceTile({ place, match, why = [], distance, rank, onHover }) {
             )}
           </span>
           <span className="tile-sub">
-            {place.kind} · {place.district}
-            {distance != null && ` · ${fmtKm(distance)}`} · {priceSigns(place.price)}
+            {placeSub(place, distance)} · {priceSigns(place.price)}
           </span>
           {why.length > 0 && (
             <span className="tile-why" aria-label="Why it matches">
@@ -234,6 +263,15 @@ export function Rhythm({ place, recent = [] }) {
 }
 
 export function Verified({ place }) {
+  if (place.estimated)
+    return (
+      <p className="verified verified--est">
+        Estimated · from{' '}
+        <a href={place.osmUrl} target="_blank" rel="noreferrer">
+          OpenStreetMap
+        </a>
+      </p>
+    );
   return (
     <p className="verified">
       <Shield width={16} height={16} /> Curated by LOCUS · checked {new Date(place.checked).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
