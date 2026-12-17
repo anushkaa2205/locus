@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { CITIES, cityMatches } from '../data/cities/index.js';
+import { CITIES, CITY_COUNT, cityMatches } from '../data/cities/index.js';
 import { livePlaces, photoOk } from '../data/places.js';
 import { store, useScope, useStore } from '../state.js';
 import { RADII, locate, getLocateStatus } from '../lib/nearby.js';
@@ -252,7 +252,7 @@ export function NeedScope({ title, what = 'places' }) {
       <section className="needcity">
         <div className="wrap">
           <h1 className="display needcity-h">Where are you?</h1>
-          <p className="phead-sub">LOCUS finds {what} around you, anywhere. Share your location, or browse one of the four cities it knows by heart.</p>
+          <p className="phead-sub">LOCUS finds {what} around you, anywhere. Share your location, or browse one of the {CITY_COUNT} cities it knows by heart.</p>
           <div className="needcity-locate">
             <LocateButton />
             <p className="hint">{PRIVACY_LINE}</p>

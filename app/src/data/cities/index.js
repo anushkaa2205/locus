@@ -2,6 +2,8 @@ import mumbai from './mumbai.js';
 import delhi from './delhi.js';
 import bengaluru from './bengaluru.js';
 import kolkata from './kolkata.js';
+import jalandhar from './jalandhar.js';
+import jamshedpur from './jamshedpur.js';
 
 /*
  * The city registry: every fact about a city lives in its own module here.
@@ -14,7 +16,7 @@ import kolkata from './kolkata.js';
 export const BOUNDS = { x0: -0.9, x1: 3.3, y0: -0.4, y1: 5.2 };
 const MARGIN = 0.3;
 
-const LIST = [mumbai, delhi, bengaluru, kolkata];
+const LIST = [mumbai, delhi, bengaluru, kolkata, jalandhar, jamshedpur];
 
 function projectionFor(c) {
   if (c.projection) return c.projection;
@@ -49,6 +51,8 @@ function finish(c) {
 export const CITIES = LIST.map(finish);
 export const cityById = Object.fromEntries(CITIES.map((c) => [c.id, c]));
 export const DEFAULT_CITY = 'mumbai';
+// "six", for copy that says how many cities LOCUS knows by heart
+export const CITY_COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][CITIES.length] || String(CITIES.length);
 
 // Every district of every city, keyed by its (globally unique) code.
 export const ALL_DISTRICTS = Object.assign({}, ...CITIES.map((c) => c.districts));
@@ -60,7 +64,7 @@ export const inCity = (city, { lat, lon }) => {
 };
 
 // Find a city named in free text ("quiet places in delhi", "bangalore", "calcutta").
-const ALIASES = { mumbai: ['mumbai', 'bombay'], delhi: ['delhi', 'new delhi', 'dilli'], bengaluru: ['bengaluru', 'bangalore', 'blr'], kolkata: ['kolkata', 'calcutta'] };
+const ALIASES = { mumbai: ['mumbai', 'bombay'], delhi: ['delhi', 'new delhi', 'dilli'], bengaluru: ['bengaluru', 'bangalore', 'blr'], kolkata: ['kolkata', 'calcutta'], jalandhar: ['jalandhar', 'jullundur'], jamshedpur: ['jamshedpur', 'tatanagar', 'tata nagar'] };
 export function cityInText(text) {
   const t = ` ${text.toLowerCase()} `;
   return CITIES.find((c) => (ALIASES[c.id] || [c.name.toLowerCase()]).some((a) => new RegExp(`\\b${a}\\b`).test(t))) || null;

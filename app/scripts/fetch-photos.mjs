@@ -100,10 +100,38 @@ const QUERIES = {
   'dks-1': ['dakshineswar', 'Dakshineswar Kali Temple', 'Dakshineswar temple'],
   'dks-3': ['belur-math', 'Belur Math', 'Belur Math'],
   '_cover-kolkata': ['howrah-bridge', 'Howrah Bridge night', 'Howrah Bridge'],
+  // Jalandhar
+  'dtl-1': ['devi-talab-mandir', 'Devi Talab Mandir Jalandhar', 'Devi Talab Mandir'],
+  'rnk-2': ['imam-nasir-jalandhar', 'Imam Nasir Jalandhar', 'Imam Nasir mausoleum, Jalandhar'],
+  'rnk-1': ['jalandhar-bazaar', 'Jalandhar bazaar street', 'a Jalandhar bazaar'],
+  'rnk-5': ['jalandhar-gurdwara', 'Gurdwara Jalandhar', 'a gurdwara in Jalandhar'],
+  'dtl-4': ['sodal-mandir', 'Sodal Mandir Jalandhar', 'Sodal Mandir, Jalandhar'],
+  'cbg-1': ['company-bagh-jalandhar', 'Company Bagh Jalandhar', 'Company Bagh'],
+  'cvl-1': ['lyallpur-khalsa-college', 'Lyallpur Khalsa College Jalandhar', 'Lyallpur Khalsa College'],
+  'mdt-1': ['jalandhar-model-town', 'Model Town Jalandhar', 'Model Town, Jalandhar'],
+  'bsn-1': ['jalandhar-sports-goods', 'Jalandhar sports goods', 'sports goods, Jalandhar'],
+  'cnt-1': ['jalandhar-cantt-church', 'Jalandhar Cantonment church', 'a church in Jalandhar Cantonment'],
+  // Jamshedpur
+  'jbp-1': ['jubilee-park-jamshedpur', 'Jubilee Park Jamshedpur', 'Jubilee Park'],
+  'jbp-2': ['jubilee-park-lights', 'Jubilee Park Jamshedpur illumination', 'Founder’s Day lights, Jubilee Park'],
+  'dmn-1': ['dimna-lake', 'Dimna Lake Jamshedpur', 'Dimna Lake'],
+  'dmn-2': ['dalma-hills', 'Dalma hills Jamshedpur', 'the Dalma hills'],
+  'snr-1': ['domuhani', 'Domuhani Jamshedpur', 'Domuhani, where the rivers meet'],
+  'skc-3': ['subarnarekha-jamshedpur', 'Subarnarekha river Jamshedpur', 'the Subarnarekha'],
+  'tlc-1': ['bhuvaneshwari-temple-jamshedpur', 'Bhuvaneshwari temple Jamshedpur', 'Bhuvaneshwari Temple, Telco'],
+  'tlc-2': ['hudco-lake', 'Hudco Lake Jamshedpur', 'Hudco Lake'],
+  'bst-4': ['keenan-stadium', 'Keenan Stadium Jamshedpur', 'Keenan Stadium'],
+  '_cover-jalandhar': ['jalandhar-city', 'Jalandhar city', 'Jalandhar'],
+  'cnt-2': ['jalandhar-cantt', 'Jalandhar Cantt', 'Jalandhar Cantonment'],
+  'jbp-3': ['tata-steel-zoo', 'Tata Steel Zoological Park', 'Tata Steel Zoological Park'],
+  'jbp-5': ['jrd-tata-sports-complex', 'JRD Tata Sports Complex', 'JRD Tata Sports Complex'],
+  'bst-1': ['bistupur', 'Bistupur Jamshedpur', 'Bistupur'],
+  'skc-1': ['sakchi', 'Sakchi Jamshedpur', 'Sakchi'],
+  '_cover-jamshedpur': ['tata-steel-jamshedpur', 'Tata Steel Jamshedpur plant', 'the steel works, Jamshedpur'],
 };
 
 // Hero photographs also get a 2400w copy in public/photos/xl.
-const COVER_SLUGS = new Set(['humayun-tomb', 'lodhi-garden', 'chandni-chowk', 'vidhana-soudha', 'cubbon-park', 'lalbagh-glasshouse', 'howrah-bridge', 'victoria-memorial', 'princep-ghat']);
+const COVER_SLUGS = new Set(['humayun-tomb', 'lodhi-garden', 'chandni-chowk', 'vidhana-soudha', 'cubbon-park', 'lalbagh-glasshouse', 'howrah-bridge', 'victoria-memorial', 'princep-ghat', 'devi-talab-mandir', 'lyallpur-khalsa-college', 'company-bagh-jalandhar', 'jubilee-park-jamshedpur', 'dimna-lake', 'domuhani']);
 // ids starting with "_cover-<city>" are hero-only photographs, not tied to a place
 const cityOf = (id) => (id.startsWith('_cover-') ? id.slice(7) : ALL_DISTRICTS[id.split('-')[0].toUpperCase()]?.cityId || 'mumbai');
 

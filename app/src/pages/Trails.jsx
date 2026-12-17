@@ -7,7 +7,7 @@ import { MoodChip, Empty } from '../components/PlaceBits.jsx';
 import { Arrow, Bookmark, Play, Plus, Share, Edit, Trash, Close, Route } from '../components/Icons.jsx';
 import { MOODS, moodById, moodName } from '../data/moods.js';
 import { cityPlaces, placeById } from '../data/places.js';
-import { cityById, DEFAULT_CITY } from '../data/cities/index.js';
+import { cityById, CITY_COUNT, DEFAULT_CITY } from '../data/cities/index.js';
 import { km, fmtKm, matchScore } from '../lib/match.js';
 import { store, useMe, useMyData, useStore, useCity, useScope, allTrails } from '../state.js';
 import { NeedCity } from '../components/CityPicker.jsx';
@@ -108,7 +108,7 @@ export default function Trails() {
   // near me: the trails of the city the visitor is standing in, if it is one LOCUS knows
   const city = sc.near ? sc.standing : sc.city;
   const trails = useMemo(() => allTrails({ userTrails }).filter((t) => t.cityId === city?.id), [userTrails, city]);
-  if (!city) return <NeedCity title="Trails" what="trails" note={sc.near ? 'Trails are walked and written by LOCUS, so far in four cities. Pick one to see its walks; you can switch back to Near me from the top of the page.' : undefined} />;
+  if (!city) return <NeedCity title="Trails" what="trails" note={sc.near ? `Trails are walked and written by LOCUS, so far in ${CITY_COUNT} cities. Pick one to see its walks; you can switch back to Near me from the top of the page.` : undefined} />;
   const curated = trails.filter((t) => t.curated && (!mood || t.mood === mood));
   const community = trails.filter((t) => !t.curated && t.public && (!mood || t.mood === mood));
   const featured = trails[0];

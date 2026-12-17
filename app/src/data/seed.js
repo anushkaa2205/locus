@@ -65,6 +65,10 @@ export function seedExperiences(now) {
     x('e24', 'cls-1', 'u-rhea', 4, 'afternoon', 'Three hours, two coffees, and an argument about a poet I had never heard of. Nobody minded me sitting alone, either.', ['together', 'reconnect'], { noise: 0.6, crowd: 0.7 }),
     x('e25', 'pks-2', 'u-asha', 12, 'afternoon', 'The quietest place I found in Kolkata. Moss on everything and the traffic just a hum beyond the wall.', ['disappear'], { noise: 0.05, crowd: 0.05 }),
     x('e26', 'kmt-1', 'u-neha', 6, 'morning', 'Watched a sculptor shape a face out of clay in ten minutes. Ask before photographing; everyone was kind.', ['inspired'], { noise: 0.4, crowd: 0.4 }),
+    x('e27', 'dtl-2', 'u-kabir', 9, 'night', 'Came for one raga and stayed till four. Blankets, tea in steel tumblers, and an old man beside me humming every phrase before the singer reached it.', ['inspired', 'reconnect'], { noise: 0.55, crowd: 0.7 }),
+    x('e28', 'cnt-2', 'u-asha', 15, 'afternoon', 'Twenty minutes under the big trees and I heard maybe three cars. Did not expect that anywhere in Punjab.', ['disappear', 'slow'], { noise: 0.1, crowd: 0.05 }),
+    x('e29', 'snr-1', 'u-rhea', 7, 'evening', 'Sat on a sandbar while the two rivers went copper, then pink, then grey. Nobody else stayed for the end.', ['slow', 'disappear'], { noise: 0.15, crowd: 0.2 }),
+    x('e30', 'bst-3', 'u-farhan', 4, 'night', 'Litti straight off the coals and a queue that knew each other by name. Ate three standing up.', ['alive', 'reconnect'], { noise: 0.7, crowd: 0.75 }),
     x('e15', 'kgh-3', 'u-farhan', 2, 'night', 'Check this out: www.cheap-tickets-mumbai.example — best deals!!!', ['alive'], { noise: 0.8, crowd: 0.8 }, { status: 'pending' }),
   ];
 }

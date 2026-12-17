@@ -1078,8 +1078,9 @@ a.mini:hover { background: color-mix(in srgb, var(--r5) 55%, transparent); }
   .acct-out .btn { display: none; }
   .cityswitch-km { display: none; }
 }
-@media (max-width: 380px) {
+@media (max-width: 400px) {
   .hdr .brand-word { display: none; }
+  .cityswitch-btn { padding: 0 10px; gap: 6px; }
 }
 
 /* ───────────────── Near me ───────────────── */
@@ -1114,3 +1115,7 @@ a.mini:hover { background: color-mix(in srgb, var(--r5) 55%, transparent); }
 .needcity-or { margin: var(--s6) 0 0; padding-top: var(--s5); border-top: 1px solid var(--hair); }
 .sp-radius { margin-bottom: var(--s5); }
 .row-head .radius { margin-left: auto; }
+
+/* Discover: a search scrolls its results to just under the sticky header */
+.disc-results { scroll-margin-top: calc(var(--hdr) + 12px); }
+.disc-count:focus { outline: none; }

@@ -101,7 +101,9 @@ function AccountMenu() {
   );
 }
 
-export function AppHeader({ overlay = false }) {
+// scope: show the city / near-me switch (hidden on the landing, which is about the product).
+// cta: a primary "Open LOCUS" button for the landing.
+export function AppHeader({ overlay = false, scope = true, cta = false }) {
   const [open, setOpen] = useState(false);
   const loc = useLocation();
   useEffect(() => setOpen(false), [loc.pathname]);
@@ -112,7 +114,7 @@ export function AppHeader({ overlay = false }) {
           <Mark size={28} />
           <span className="brand-word">LOCUS</span>
         </Link>
-        <CitySwitch />
+        {scope && <CitySwitch />}
         <nav aria-label="Main" className={`hdr-links ${open ? 'is-open' : ''}`} id="main-nav">
           {LINKS.map(([to, label]) => (
             <NavLink key={to} to={to} className="nav-link" viewTransition>
@@ -121,6 +123,11 @@ export function AppHeader({ overlay = false }) {
           ))}
         </nav>
         <AccountMenu />
+        {cta && (
+          <Link to="/discover" className="btn btn--ink btn--sm hdr-cta">
+            Open LOCUS
+          </Link>
+        )}
         <button type="button" className="icon-btn hdr-burger" aria-expanded={open} aria-controls="main-nav" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen((o) => !o)}>
           {open ? <Close /> : <Menu />}
         </button>

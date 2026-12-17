@@ -1,47 +1,58 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import ReliefStage from '../components/ReliefStage.jsx';
-import { MoodKeys, Fader } from '../components/Controls.jsx';
-import { AppHeader, Footer, Avatar } from '../components/Shell.jsx';
-import MoodCards from '../components/MoodCards.jsx';
-import { PlacePlate } from '../components/Visuals.jsx';
-import { RouteSketch, trailStats } from './Trails.jsx';
-import { CollectionCard } from './Collections.jsx';
-import { MoodChip } from '../components/PlaceBits.jsx';
-import { Arrow, Gem, Play } from '../components/Icons.jsx';
-import { ATTRS, moodById } from '../data/moods.js';
-import { placeById, livePlaces, photoOk } from '../data/places.js';
-import { TRAILS } from '../data/trails.js';
-import { CITIES, cityById, cityInText, DEFAULT_CITY } from '../data/cities/index.js';
-import { rank, isGem, fmtKm } from '../lib/match.js';
-import { store, useMood, useStore, useCity, useScope } from '../state.js';
-import { CityCombo, LOCATE_FAIL } from '../components/CityPicker.jsx';
-import { locate, getLocateStatus } from '../lib/nearby.js';
+import { AppHeader, Footer } from '../components/Shell.jsx';
+import { Arrow, Play, Pause, Spark, Shield, Lock, Globe } from '../components/Icons.jsx';
+import { MOODS, moodById } from '../data/moods.js';
+import { moodPhoto, photoOk } from '../data/places.js';
+import { CITIES, cityById } from '../data/cities/index.js';
+import { store } from '../state.js';
 import { prefersReducedMotion } from '../lib/motion.js';
+import { useShowcase, SHOT_CITY, ShotMood, ShotReadings, ShotPlace, ShotNear, ShotGems, ShotTrail, ShotPhone } from '../components/ProductShots.jsx';
+import './landing.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const WORD = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const MOOD_WORD = WORD[MOODS.length] || String(MOODS.length);
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+
+/*
+ * The landing is a product page. It explains LOCUS and shows its interface; it has no
+ * search, no city or mood picker and no lists of places. Discover is where you look.
+ */
 export default function Landing() {
+  const ref = useRef(null);
   useEffect(() => {
-    document.title = 'LOCUS · Find your kind of somewhere';
+    document.title = 'LOCUS · Find places by how they feel';
   }, []);
+
+  // Product shots and step numbers settle into place once as they reach the screen.
+  useLayoutEffect(() => {
+    if (prefersReducedMotion()) return;
+    const ctx = gsap.context(() => {
+      gsap.utils.toArray('[data-reveal]').forEach((el) => {
+        gsap.from(el, { y: 36, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+      });
+    }, ref);
+    return () => ctx.revert();
+  }, []);
+
   return (
     <>
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <AppHeader overlay />
-      <main id="main" className="landing">
-        <Cover />
-        <Rise />
+      <AppHeader overlay scope={false} cta />
+      <main id="main" className="landing lp" ref={ref}>
+        <Hero />
+        <How />
         <Moods />
-        <Translate />
-        <Gems />
-        <Trails />
-        <Collected />
-        <Voices />
+        <Redraw />
+        <Features />
+        <Private />
         <Close />
       </main>
       <Footer />
@@ -49,87 +60,48 @@ export default function Landing() {
   );
 }
 
-/* ───────────────────────── Cover ───────────────────────── */
+/* ───────────────────────── Hero ───────────────────────── */
 
-// The city the lower sections show: the one picked, else a preview of the first.
-const useShownCity = () => useCity() || cityById[DEFAULT_CITY];
-
-// Full-bleed photographs crossfading slowly: one per city until a city is picked, then that
-// city's own. Credits on /credits.
-function useCovers(city) {
-  return useMemo(() => {
-    if (city) return city.covers.filter((c) => photoOk(c.slug)).map((c) => ({ ...c, city }));
-    return CITIES.map((c) => {
-      const cv = c.covers.find((x) => photoOk(x.slug));
-      return cv && { ...cv, city: c };
-    }).filter(Boolean);
-  }, [city]);
+// One photograph per city, crossfading slowly. Credits on /credits.
+function useCovers() {
+  return useMemo(
+    () =>
+      CITIES.map((c) => {
+        const cv = c.covers.find((x) => photoOk(x.slug));
+        return cv && { ...cv, city: c };
+      }).filter(Boolean),
+    []
+  );
 }
-const WORDS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-const latTicks = (c) => Array.from({ length: 6 }, (_, k) => (c.bbox.latMax - ((c.bbox.latMax - c.bbox.latMin) * (k + 0.5)) / 6).toFixed(2));
 
-function Cover() {
+function Hero() {
   const ref = useRef(null);
-  const formRef = useRef(null);
-  const nav = useNavigate();
-  const sc = useScope();
-  const city = sc.near ? sc.standing : sc.city;
-  const COVERS = useCovers(city);
-  const [finding, setFinding] = useState(false);
-  const [q, setQ] = useState('');
-  const [hint, setHint] = useState('');
+  const COVERS = useCovers();
+  const show = useShowcase('disappear', 'somewhere quiet and green');
   const [n, setI] = useState(0);
   const i = COVERS.length ? n % COVERS.length : 0;
   const [paused, setPaused] = useState(() => prefersReducedMotion());
-  const shown = city || COVERS[i]?.city || cityById[DEFAULT_CITY];
 
   useEffect(() => {
     if (paused || COVERS.length < 2) return;
     const t = setInterval(() => setI((k) => k + 1), 7000);
     return () => clearInterval(t);
   }, [paused, COVERS.length]);
-  useEffect(() => {
-    setI(0);
-    setHint('');
-  }, [city]);
-
-  const go = async (e) => {
-    e.preventDefault();
-    const text = q.trim();
-    const to = text ? `/discover?q=${encodeURIComponent(text)}` : '/discover';
-    const named = text && cityInText(text);
-    if (named) {
-      store.setCity(named.id);
-      return nav(to);
-    }
-    if (!sc.near) return nav(to);
-    // near me: find the visitor first (only now, because they asked)
-    if (!sc.here) {
-      setFinding(true);
-      const here = await locate();
-      setFinding(false);
-      if (!here) {
-        // The combobox sits inside the ask bar here, not below it.
-        setHint((LOCATE_FAIL[getLocateStatus()] || LOCATE_FAIL.error).replace(/(p)ick a city below/i, (_, p) => `${p === 'P' ? 'T' : 't'}ype a city where it says Near me`));
-        formRef.current?.querySelector('.cityc-in')?.focus();
-        return;
-      }
-    }
-    nav(to);
-  };
 
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return;
     const ctx = gsap.context(() => {
       gsap.from('.cover-img.is-on', { scale: 1.12, duration: 2.6, ease: 'expo.out' });
-      gsap.from('.hero-line > span', { yPercent: 110, duration: 1.3, ease: 'expo.out', stagger: 0.09, delay: 0.2 });
-      gsap.from('.cover [data-rise]', { y: 24, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.08, delay: 0.6 });
+      gsap.from('.hero-line > span', { yPercent: 110, duration: 1.3, ease: 'expo.out', stagger: 0.09, delay: 0.15 });
+      gsap.from('.lp-hero [data-rise]', { y: 24, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.08, delay: 0.5 });
+      // the three screens start stacked, then fan out
+      gsap.from('.lp-stack .shot', { x: 0, y: 60, rotate: 0, opacity: 0, duration: 1.6, ease: 'expo.out', stagger: 0.14, delay: 0.45, clearProps: 'opacity' });
     }, ref);
     return () => ctx.revert();
   }, []);
 
   return (
-    <section className="cover" ref={ref} aria-labelledby="hero-h">
+    <section className="cover lp-hero" ref={ref} aria-labelledby="hero-h">
       <div className="cover-photos" aria-hidden="true">
         {COVERS.map((c, k) => (
           <img
@@ -146,137 +118,55 @@ function Cover() {
           />
         ))}
       </div>
-      <div className="wrap cover-inner">
-        <div className="cover-copy">
-          <h1 id="hero-h" className="display hero-h">
+      <div className="wrap lp-hero-grid">
+        <div className="lp-hero-copy">
+          <p className="lp-eyebrow" data-rise>
+            <span className="lp-dot" /> A mood-first place finder
+          </p>
+          <h1 id="hero-h" className="display hero-h lp-h1">
             <span className="hero-line">
-              <span>Not every journey</span>
+              <span>Find places by</span>
             </span>
             <span className="hero-line">
               <span>
-                needs a <em className="serif-em">destination.</em>
+                how they <em className="serif-em">feel.</em>
               </span>
             </span>
           </h1>
-          <p className="hero-lede" data-rise>
-            {sc.near
-              ? `Say how you want to feel. LOCUS finds places around you, anywhere, and ranks them by noise, crowd, nature and light. It knows ${WORDS[CITIES.length] || CITIES.length} Indian cities by heart.`
-              : `Mood-first places in ${city.name}. Say how you want to feel and LOCUS ranks ${livePlaces(city.id).length} places by noise, crowd, nature and light.`}
+          <p className="hero-lede lp-lede" data-rise>
+            Say how you want to feel. LOCUS turns it into six readings, from noise to daylight, and finds the places that fit: around you, anywhere, or across {WORD[CITIES.length]} Indian cities it knows by heart.
           </p>
-          <form className="ask ask--hero ask--city" role="search" data-rise ref={formRef} onSubmit={go} aria-describedby={hint ? 'hero-hint' : undefined}>
-            <CityCombo className="ask-cityc" label="Where" onPick={() => setHint('')} />
-            <label htmlFor="hero-ask" className="sr-only">
-              Describe the experience you want
-            </label>
-            <input id="hero-ask" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Outdoors, quiet, not crowded…" maxLength={200} />
-            <button type="submit" className="btn btn--ink" disabled={finding}>
-              {finding ? 'Finding you…' : 'Start exploring'} <Arrow width={18} height={18} />
-            </button>
-          </form>
-          {sc.near && !sc.here && !hint && (
-            <p className="hero-privacy" data-rise>
-              Near me uses your position, rounded to about 100 m, to ask OpenStreetMap what is around. LOCUS doesn&apos;t keep it.
-            </p>
-          )}
-          {hint && (
-            <p id="hero-hint" className="hero-hint" role="alert">
-              {hint}
-            </p>
-          )}
-          <div data-rise>
-            <MoodKeys size="sm" label="How do you want to feel?" />
+          <div className="row-actions" data-rise>
+            <Link to="/discover" className="btn btn--ink btn--lg">
+              Open LOCUS <Arrow />
+            </Link>
+            <a href="#how" className="btn btn--line btn--lg">
+              How it works
+            </a>
           </div>
         </div>
+        <div className="lp-stack">
+          <ShotMood className="lp-s1" eager />
+          <ShotReadings show={show} className="lp-s2" />
+          <ShotPlace show={show} className="lp-s3" eager />
+        </div>
       </div>
-      <ol className="cover-scale" aria-hidden="true">
-        {latTicks(shown).map((t) => (
-          <li key={t}>{t}°N</li>
-        ))}
-      </ol>
       <div className="cover-foot wrap" data-rise>
-        <p className="cover-sheet" aria-hidden="true">
-          {sc.near ? `${shown.name} · near you, anywhere · ${CITIES.length} cities by heart · 7 moods` : `${city.name} · ${livePlaces(city.id).length} places · 7 moods`}
+        <p className="cover-sheet">
+          {MOODS.length} moods · 6 readings · anywhere on OpenStreetMap · browse without signing up
         </p>
         <div className="cover-ticks">
+          <span className="lp-where" aria-live="off">
+            {COVERS[i]?.city.name}
+          </span>
           {COVERS.map((c, k) => (
-            <button key={`${c.city.id}-${c.slug}`} type="button" className="cover-tick" aria-label={city ? `Show photograph ${k + 1} of ${COVERS.length}` : `Show ${c.city.name}`} aria-pressed={k === i} onClick={() => setI(k)}>
+            <button key={`${c.city.id}-${c.slug}`} type="button" className="cover-tick" aria-label={`Show ${c.city.name}`} aria-pressed={k === i} onClick={() => setI(k)}>
               <span style={{ animationPlayState: paused ? 'paused' : 'running' }} />
             </button>
           ))}
           <button type="button" className="cover-pause" onClick={() => setPaused((p) => !p)} aria-label={paused ? 'Play the photographs' : 'Pause the photographs'}>
-            {paused ? <Play width={14} height={14} /> : <Pause />}
+            {paused ? <Play width={14} height={14} /> : <Pause width={14} height={14} />}
           </button>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Pause() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-      <rect x="2.5" y="2" width="3" height="10" rx="1" fill="currentColor" />
-      <rect x="8.5" y="2" width="3" height="10" rx="1" fill="currentColor" />
-    </svg>
-  );
-}
-
-/* ───────────────────────── The relief ───────────────────────── */
-
-function Rise() {
-  const { mood, target } = useMood();
-  const city = useShownCity();
-  const top = useMemo(() => rank(target, { mood, places: livePlaces(city.id) })[0], [target, mood, city]);
-  return (
-    <section className="hero rise" aria-labelledby="rise-h">
-      <ReliefStage view="hero" markerCount={5} className="hero-relief" city={city} ariaLabel={`Relief map of ${city.name} shaped by the ${mood.name} mood. Highest peak: ${top.place.name}, ${Math.round(top.match * 100)}% match.`} />
-      <div className="wrap hero-inner">
-        <div className="hero-copy" data-reserve>
-          <h2 id="rise-h" className="display rise-h">
-            The city rises to meet <em className="serif-em">your mood.</em>
-          </h2>
-          <p className="hero-lede">Every peak is a place. The better it fits how you want to feel, the higher it stands. Pick a mood and the whole map redraws.</p>
-          <MoodKeys size="sm" label="Choose a mood for the map" />
-          <div className="hero-actions">
-            <Link to="/explore" className="btn btn--ink">
-              Open the map <Arrow />
-            </Link>
-          </div>
-        </div>
-      </div>
-      <aside className="legend" aria-label="Map legend" data-reserve>
-        <p className="legend-title">Contour interval</p>
-        <div className="legend-scale">
-          {[0, 1, 2, 3, 4, 5].map((k) => (
-            <span key={k} style={{ background: `var(--r${k})` }}>
-              {k === 0 ? '100' : k === 5 ? '0' : ''}
-            </span>
-          ))}
-        </div>
-        <p className="legend-note">One line = 10% match · stylised map</p>
-      </aside>
-    </section>
-  );
-}
-
-/* ───────────────────────── Moods ───────────────────────── */
-
-function Moods() {
-  const { mood } = useMood();
-  return (
-    <section className="sec-tight moods-sec" aria-labelledby="moods-h">
-      <div className="wrap">
-        <div className="sec-head sec-head--split">
-          <h2 id="moods-h" className="h2">
-            Seven ways to <em className="serif-em">feel</em> a city.
-          </h2>
-          <p className="sec-sub">Choose one and every page repaints itself around it: the map, the rankings, the colour of the whole place.</p>
-        </div>
-        <MoodCards value={mood.id} onChange={(id) => store.setMood(id, { log: true })} label="Featured moods" />
-        <div className="moods-cta">
-          <Link to="/discover" className="btn btn--ink">
-            Discover {mood.name.toLowerCase()} places <Arrow />
-          </Link>
         </div>
       </div>
     </section>
@@ -285,137 +175,77 @@ function Moods() {
 
 /* ───────────────────────── How it works ───────────────────────── */
 
-function Translate() {
-  const { mood, target, tuned } = useMood();
-  const city = useShownCity();
-  const ranked = useMemo(() => rank(target, { mood, places: livePlaces(city.id) }).slice(0, 3), [target, mood, city]);
+function How() {
+  const show = useShowcase('disappear', 'somewhere quiet and green');
+  const steps = [
+    {
+      n: '01',
+      h: 'Say how you want to feel',
+      p: `Pick one of ${MOOD_WORD} moods, or type it the way you'd say it: “quiet, green, nobody talks to me”.`,
+      shot: <ShotMood />,
+    },
+    {
+      n: '02',
+      h: 'LOCUS reads every place',
+      p: 'Each place carries six readings: noise, crowd, social energy, nature, light and how open it is. Your mood becomes a target on the same six.',
+      shot: <ShotReadings show={show} />,
+    },
+    {
+      n: '03',
+      h: 'Go',
+      p: 'The closest fits rise to the top, each with why it fits, when it is calmest and how to get there.',
+      shot: <ShotPlace show={show} />,
+    },
+  ];
   return (
-    <section id="how" className="sec sec--drench translate" aria-labelledby="how-h">
-      <div className="wrap translate-grid">
-        <div className="translate-copy">
+    <section id="how" className="sec lp-how" aria-labelledby="how-h">
+      <div className="wrap">
+        <div className="sec-head sec-head--split">
           <h2 id="how-h" className="h2">
-            A mood is <em className="serif-em">six readings.</em>
+            From a feeling to a <em className="serif-em">front door.</em>
           </h2>
-          <p className="translate-mood display" aria-live="polite">
-            {mood.shortName || mood.name}
-          </p>
-          <p className="translate-line">{mood.line}</p>
-          <ol className="podium" aria-label="Closest places right now">
-            {ranked.map(({ place, match }, i) => (
-              <li key={place.id} className="podium-row">
-                <span className="podium-rank">{i + 1}</span>
-                <Link to={`/places/${place.id}`} className="podium-name">
-                  {place.name}
-                  <small>
-                    {place.kind}, {place.district}
-                  </small>
-                </Link>
-                <span className="podium-pct">{Math.round(match * 100)}%</span>
-              </li>
-            ))}
-          </ol>
+          <p className="sec-sub">No stars, no top tens. LOCUS matches the atmosphere you want to the atmosphere a place has, and shows its working.</p>
         </div>
-        <div className="translate-panel">
-          <p className="panel-intro">Every place carries the same six curated readings. Drag one and watch the ranking move: nothing is hidden in a black box.</p>
-          {ATTRS.map((a) => (
-            <Fader key={a.key} id={`t-${a.key}`} attr={a} value={target[a.key]} onChange={(v) => store.setTune(a.key, v)} />
+        <ol className="lp-steps">
+          {steps.map((s) => (
+            <li key={s.n} className="lp-step">
+              <div className="lp-step-shot" data-reveal>
+                {s.shot}
+              </div>
+              <p className="lp-step-n">{s.n}</p>
+              <h3 className="h3">{s.h}</h3>
+              <p className="lp-step-p">{s.p}</p>
+            </li>
           ))}
-          <button type="button" className="btn btn--line btn--sm" onClick={() => store.resetTune()} disabled={!tuned}>
-            Back to {mood.name}
-          </button>
-        </div>
+        </ol>
       </div>
     </section>
   );
 }
 
-/* ───────────────────────── Gems ───────────────────────── */
+/* ───────────────────────── Moods ───────────────────────── */
 
-function Gems() {
-  const { mood, target } = useMood();
-  const city = useShownCity();
-  const scored = useMemo(() => {
-    const live = livePlaces(city.id);
-    const m = Object.fromEntries(rank(target, { mood, places: live }).map((x) => [x.place.id, x.match]));
-    return live.sort((a, b) => b.y - a.y).map((p) => ({ p, m: m[p.id] ?? 0 }));
-  }, [target, mood, city]);
-  const gems = useMemo(() => scored.filter(({ p }) => isGem(p)).sort((a, b) => b.m - a.m).slice(0, 3), [scored]);
-  const W = 1200;
-  const Hh = 300;
-  const step = W / (scored.length - 1);
-  const smooth = (arr) =>
-    arr.reduce((d, [x, y], i) => {
-      if (!i) return `M${x} ${y}`;
-      const [px, py] = arr[i - 1];
-      const cx = (px + x) / 2;
-      return `${d} C${cx} ${py}, ${cx} ${y}, ${x} ${y}`;
-    }, '');
-  const fitPath = smooth(scored.map(({ m }, i) => [i * step, Hh - m * (Hh - 30)]));
-  const popPath = smooth(scored.map(({ p }, i) => [i * step, Hh - p.pop * (Hh - 30)]));
-  const gemIds = new Set(gems.map((g) => g.p.id));
-
+function Moods() {
   return (
-    <section id="gems" className="sec sec--pale gems" aria-labelledby="gems-h">
+    <section className="sec lp-moods" aria-labelledby="moods-h">
       <div className="wrap">
-        <div className="sec-head">
-          <h2 id="gems-h" className="h2">
-            Fit over <em className="serif-em">fame.</em>
+        <div className="sec-head sec-head--split">
+          <h2 id="moods-h" className="h2">
+            {cap(MOOD_WORD)} ways to <em className="serif-em">feel</em> a place.
           </h2>
-          <p className="sec-sub">
-            A cross-section of the city from Colaba to Borivali. The filled ridge is how well each place fits <strong>{mood.name.toLowerCase()}</strong>; the dashed line is how often it appears on
-            popularity lists. Where they part, you find the places nobody told you about.
-          </p>
+          <p className="sec-sub">Each mood is a target on the six readings, and each one repaints LOCUS in its own colour: the map, the rankings, the light of the whole app.</p>
         </div>
-        <figure className="profile" aria-label={`Cross-section: fit for ${mood.name} against popularity across ${scored.length} places`}>
-          <div className="profile-plot">
-            <svg viewBox={`0 0 ${W} ${Hh}`} preserveAspectRatio="none" className="profile-svg">
-              <defs>
-                <clipPath id="fitclip">
-                  <path d={`${fitPath} L${W} ${Hh} L0 ${Hh} Z`} />
-                </clipPath>
-              </defs>
-              <g clipPath="url(#fitclip)">
-                {[0, 1, 2, 3, 4, 5].map((i) => (
-                  <rect key={i} x="0" y={Hh - ((i + 1) / 6) * (Hh - 30)} width={W} height={(Hh - 30) / 6 + 0.5} fill={`var(--r${5 - i})`} />
-                ))}
-              </g>
-              {[0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9].map((v) => (
-                <line key={v} x1="0" x2={W} y1={Hh - v * (Hh - 30)} y2={Hh - v * (Hh - 30)} className={`profile-grid ${v === 0.5 ? 'is-index' : ''}`} />
-              ))}
-              <path d={fitPath} className="profile-fit" />
-              <path d={popPath} className="profile-pop" />
-            </svg>
-            <div className="profile-pins" aria-hidden="true">
-              {scored.map(({ p, m }, i) =>
-                gemIds.has(p.id) ? (
-                  <span key={p.id} className="profile-pin" style={{ left: `${(i / (scored.length - 1)) * 100}%`, top: `${((Hh - m * (Hh - 30)) / Hh) * 100}%` }}>
-                    <span>{p.code}</span>
-                  </span>
-                ) : null
-              )}
-            </div>
-          </div>
-          <div className="profile-axis-row" aria-hidden="true">
-            <span>Colaba</span>
-            <span>Borivali</span>
-          </div>
-          <div className="profile-key" aria-hidden="true">
-            <span className="pk pk--fit">Fit</span>
-            <span className="pk pk--pop">Popularity</span>
-          </div>
-        </figure>
-        <ul className="gem-row">
-          {gems.map(({ p, m }) => (
-            <li key={p.id}>
-              <Link to={`/places/${p.id}`} className="gem">
-                <span className="gem-photo">
-                  <PlacePlate place={p} />
+        <ul className={`lp-mood-grid ${MOODS.length % 3 === 0 ? 'is-3' : 'is-4'}`}>
+          {MOODS.map((m) => (
+            <li key={m.id}>
+              <Link to="/discover" className="lp-mood" onClick={() => store.setMood(m.id, { log: true })}>
+                <img src={`/photos/sm/${moodPhoto(m, SHOT_CITY)}.jpg`} alt="" loading="lazy" decoding="async" />
+                <span className="lp-mood-body">
+                  <span className="lp-mood-name">{m.name}</span>
+                  <span className="lp-mood-tag">{m.tagline}</span>
+                  <span className="lp-mood-short">{m.short}</span>
                 </span>
-                <span className="gem-name">{p.name}</span>
-                <span className="spot">
-                  <Gem width={15} height={15} /> {p.code} · {p.district} <strong>{Math.round(m * 100)}%</strong>
-                </span>
-                <span className="gem-note">{p.note}</span>
+                <span className="lp-mood-ramp" style={{ background: `linear-gradient(90deg, ${m.ramp[1]}, ${m.ramp[3]}, ${m.ramp[5]})` }} />
               </Link>
             </li>
           ))}
@@ -425,135 +255,145 @@ function Gems() {
   );
 }
 
-/* ───────────────────────── Trails ───────────────────────── */
+/* ───────────────────────── The relief, redrawn ───────────────────────── */
 
-function Trails() {
-  const city = useShownCity();
-  const list = TRAILS.filter((t) => t.cityId === city.id);
-  const [id, setId] = useState(null);
-  const trail = list.find((t) => t.id === id) || list[0];
-  const st = trailStats(trail);
+const DEMO = ['disappear', 'alive', 'inspired'];
+
+function Redraw() {
+  const ref = useRef(null);
+  const [k, setK] = useState(0);
+  const mood = moodById[DEMO[k]];
+  const city = cityById[SHOT_CITY];
+
+  // When the section first comes into view, redraw the city once for each demo mood, then rest.
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    let timer;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        let step = 0;
+        timer = setInterval(() => {
+          step += 1;
+          setK(step % DEMO.length);
+          if (step >= DEMO.length) clearInterval(timer);
+        }, 2800);
+      },
+      { threshold: 0.45 }
+    );
+    io.observe(ref.current);
+    return () => {
+      io.disconnect();
+      clearInterval(timer);
+    };
+  }, []);
+
   return (
-    <section id="trails" className="sec sec--deep trails" aria-labelledby="trails-h">
-      <div className="wrap trails-grid">
-        <div className="trails-copy">
-          <h2 id="trails-h" className="h2">
-            Walks that <em className="serif-em">hold a mood.</em>
-          </h2>
-          <p className="sec-sub">Trails string places together so a feeling lasts the whole afternoon, not just one stop.</p>
-          <div className="trail-list" role="tablist" aria-label="Trails">
-            {list.slice(0, 5).map((t) => (
-              <button key={t.id} role="tab" type="button" aria-selected={t.id === trail.id} aria-controls="trail-panel" className="trail-tab" onClick={() => setId(t.id)}>
-                <span className="trail-tab-name">{t.name}</span>
-                <span className="trail-tab-meta">
-                  {moodById[t.mood].name} · {t.stops.length} stops · {t.span}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-        <div id="trail-panel" role="tabpanel" className="trail-panel" aria-label={trail.name}>
-          <RouteSketch trail={trail} className="trail-map" />
-          <div className="trail-info">
-            <p className="trail-summary">{trail.summary}</p>
-            <ol className="trail-stops">
-              {st.places.map((p, i) => (
-                <li key={p.id}>
-                  <span className="trail-stop-n">{i + 1}</span> {p.name}
-                </li>
-              ))}
-            </ol>
-            <p className="trail-meta">{fmtKm(st.km)} between stops</p>
-            <Link to={`/trails/${trail.id}`} className="btn btn--ink">
-              <Play width={18} height={18} /> Follow this trail
-            </Link>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ───────────────────────── Collections ───────────────────────── */
-
-function Collected() {
-  const cols = useStore((s) => s.collections);
-  const users = useStore((s) => s.users);
-  const shown = cols.filter((c) => c.public && c.places.length >= 3).slice(0, 3);
-  return (
-    <section id="collections" className="sec sec--pale" aria-labelledby="col-h">
+    <section className="sec lp-redraw" ref={ref} aria-labelledby="redraw-h">
       <div className="wrap">
-        <div className="sec-head sec-head--split">
-          <div>
-            <h2 id="col-h" className="h2">
-              Collect places into a <em className="serif-em">feeling.</em>
-            </h2>
-          </div>
-          <div>
-            <p className="sec-sub">Members gather places by what they do to you: rainy-day cafés, Sunday rituals, somewhere to think.</p>
-            <Link to="/collections" className="btn btn--ink">
-              Browse collections <Arrow />
-            </Link>
-          </div>
-        </div>
-        <div className="ccards">
-          {shown.map((c) => (
-            <CollectionCard key={c.id} c={c} owner={users.find((u) => u.id === c.owner)} />
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ───────────────────────── Community ───────────────────────── */
-
-function Voices() {
-  const exps = useStore((s) => s.experiences);
-  const users = useStore((s) => s.users);
-  const city = useCity();
-  const told = exps.filter((e) => e.status === 'published' && e.text.length > 90);
-  const here = city ? told.filter((e) => placeById[e.placeId]?.cityId === city.id) : [];
-  const shown = (here.length >= 3 ? here : told).slice(0, 3);
-  return (
-    <section className="sec-tight voices" aria-labelledby="voices-h">
-      <div className="wrap">
-        <div className="sec-head sec-head--split">
-          <h2 id="voices-h" className="h2">
-            Say how it felt, <em className="serif-em">not how many stars.</em>
+        <div className="lp-redraw-grid">
+        <div className="lp-redraw-copy">
+          <h2 id="redraw-h" className="h2">
+            Your city, <em className="serif-em">redrawn</em> by mood.
           </h2>
-          <div>
-            <p className="sec-sub">Members report the noise, the crowd and the time of day, in their own words. These voices are sample content.</p>
-            <Link to="/community" className="btn btn--line">
-              Read the community <Arrow />
-            </Link>
-          </div>
-        </div>
-        <ul className="voice-row">
-          {shown.map((e) => {
-            const u = users.find((x) => x.id === e.userId);
-            const p = placeById[e.placeId];
-            return (
-              <li key={e.id} className="voice">
-                <blockquote className="voice-q serif-em">“{e.text}”</blockquote>
-                <p className="voice-by">
-                  <Avatar user={u} size={32} />
-                  <span>
-                    <strong>{u?.name}</strong>
-                    <small>
-                      at <Link to={`/places/${p.id}`}>{p.name}</Link>
-                    </small>
-                  </span>
-                </p>
-                <span className="chip-row">
-                  {e.moods.map((m) => (
-                    <MoodChip key={m} id={m} small />
-                  ))}
-                </span>
+          <p className="sec-sub">Every place becomes a peak, as tall as it fits. Change the mood and the whole city rises and falls to match, so the best places are the ones you can see from anywhere.</p>
+          <ol className="lp-redraw-list" aria-label="Three moods the map cycles through">
+            {DEMO.map((id, j) => (
+              <li key={id} className={j === k ? 'is-on' : ''}>
+                <strong>{moodById[id].name}</strong>
+                <span>{moodById[id].line}</span>
               </li>
-            );
-          })}
-        </ul>
+            ))}
+          </ol>
+        </div>
+        <div className="shot shot--wide" aria-hidden="true">
+          <div className="shot-bar">
+            <span className="shot-path">
+              locus<span>/</span>explore · {city.name}
+            </span>
+            <span className="lp-redraw-moods">
+              <span className="is-on">{mood.name}</span>
+            </span>
+          </div>
+          <div className="shot-body lp-relief-body">
+            <ReliefStage view="explore" markerCount={4} city={city} mood={mood} className="lp-relief" ariaLabel={`Relief map of ${city.name} for ${mood.name}`} />
+          </div>
+        </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ───────────────────────── Features ───────────────────────── */
+
+function Features() {
+  const show = useShowcase('disappear', 'somewhere quiet and green');
+  return (
+    <section className="sec lp-features" aria-labelledby="feat-h">
+      <div className="wrap">
+        <div className="sec-head">
+          <h2 id="feat-h" className="h2">
+            More than a <em className="serif-em">list.</em>
+          </h2>
+        </div>
+        <div className="lp-bento">
+          <article className="lp-card lp-card--near">
+            <div className="lp-card-copy">
+              <h3 className="h3">Near me, anywhere</h3>
+              <p>Stand in any town, pick 1 to 10 km, and LOCUS reads the cafés, parks and libraries around you from OpenStreetMap. Readings there are estimated, and labelled so.</p>
+            </div>
+            <ShotNear />
+          </article>
+          <article className="lp-card lp-card--phone">
+            <div className="lp-card-copy">
+              <h3 className="h3">In your pocket</h3>
+              <p>Built for the pavement as much as the sofa.</p>
+            </div>
+            <ShotPhone show={show} />
+          </article>
+          <article className="lp-card">
+            <ShotGems show={show} />
+            <div className="lp-card-copy">
+              <h3 className="h3">Fit over fame</h3>
+              <p>Quiet places nobody lists rise above famous ones whenever they fit better.</p>
+            </div>
+          </article>
+          <article className="lp-card">
+            <ShotTrail />
+            <div className="lp-card-copy">
+              <h3 className="h3">Trails that hold a mood</h3>
+              <p>Three or four stops strung together, so the feeling lasts the afternoon.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ───────────────────────── Privacy ───────────────────────── */
+
+function Private() {
+  const items = [
+    [Shield, 'Rounded, then forgotten', 'Near me rounds your position to about 100 m before asking OpenStreetMap, and LOCUS never stores it.'],
+    [Lock, 'Look without signing up', 'Search, explore and get surprised without an account. You only need one to save places, write a review or build a trail.'],
+    [Globe, 'Open data', 'Places come from OpenStreetMap and curated readings; photographs from Wikimedia Commons, credited.'],
+  ];
+  return (
+    <section className="lp-private" aria-labelledby="priv-h">
+      <div className="wrap lp-private-grid">
+        <h2 id="priv-h" className="h3 lp-private-h">
+          Private by <em className="serif-em">design.</em>
+        </h2>
+        {items.map(([Icon, h, p]) => (
+          <div key={h} className="lp-private-item">
+            <Icon width={22} height={22} />
+            <h3>{h}</h3>
+            <p>{p}</p>
+          </div>
+        ))}
       </div>
     </section>
   );
@@ -562,24 +402,22 @@ function Voices() {
 /* ───────────────────────── Close ───────────────────────── */
 
 function Close() {
-  const { mood } = useMood();
-  const city = useCity();
-  // the picked city's last hero photograph, else Mumbai at night
-  const slug = (city && [...city.covers].reverse().map((c) => c.slug).find(photoOk)) || 'colaba-night';
+  // a calm closing frame: the last city's own cover
+  const slug = [...CITIES].reverse().map((c) => c.covers.find((x) => photoOk(x.slug))?.slug).find(Boolean) || CITIES[0].covers[0].slug;
   return (
-    <section className="sec close" aria-labelledby="close-h">
+    <section className="sec close lp-close" aria-labelledby="close-h">
       <img className="close-photo" src={`/photos/${slug}.jpg`} srcSet={`/photos/sm/${slug}.jpg 720w, /photos/${slug}.jpg 1400w`} sizes="100vw" alt="" loading="lazy" decoding="async" />
       <div className="wrap close-inner">
         <h2 id="close-h" className="display close-h">
-          How do you want to feel <em className="serif-em">tonight?</em>
+          Not every journey needs a <em className="serif-em">destination.</em>
         </h2>
-        <MoodKeys label="Pick tonight's mood" />
+        <p className="lp-close-p">But when you want one, LOCUS knows how it should feel.</p>
         <div className="row-actions">
           <Link to="/discover" className="btn btn--ink btn--lg">
-            Find {mood.name.toLowerCase()} places <Arrow />
+            Open LOCUS <Arrow />
           </Link>
           <Link to="/surprise" className="btn btn--line btn--lg">
-            Surprise me
+            <Spark width={20} height={20} /> Surprise me
           </Link>
         </div>
       </div>

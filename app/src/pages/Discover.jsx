@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { startTransition, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Page } from '../components/Shell.jsx';
 import MoodCards from '../components/MoodCards.jsx';
@@ -10,6 +10,7 @@ import { placeById, moodPhoto } from '../data/places.js';
 import { NeedScope, RadiusChips } from '../components/CityPicker.jsx';
 import { rank, whyItFits, parseRequest, rankRequest, describeTarget, byDistance, fmtKm } from '../lib/match.js';
 import { RADII, useNearby } from '../lib/nearby.js';
+import { scrollToEl } from '../lib/motion.js';
 import { store, useMe, useMood, useMyData, useStore, useScope } from '../state.js';
 
 const examplesFor = (city) => [
@@ -47,17 +48,34 @@ export default function Discover() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // After a search, bring the results into view (a deep link opens as it is).
+  const resultsRef = useRef(null);
+  const wantScroll = useRef(false);
+  // runs once the searched request has committed, so the layout above no longer moves
+  useEffect(() => {
+    if (!wantScroll.current || !req) return;
+    wantScroll.current = false;
+    const id = requestAnimationFrame(() => {
+      const el = resultsRef.current;
+      if (!el) return;
+      el.querySelector('.disc-count')?.focus({ preventScroll: true });
+      scrollToEl(el);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [req]);
+
   const ask = (text) => {
     const t = text.trim();
     if (!t) return document.querySelector('.disc-moods')?.scrollIntoView({ behavior: 'smooth' });
     const r = parseRequest(t, mood);
-    if (r.city) store.setCity(r.city); // "quiet places in Delhi" moves to Delhi
-    else if (r.nearMe) store.setNear(); // "quiet places near me" looks around you
-    setReq(r);
-    setQ(t);
-    store.setMood(r.mood.id, { log: true, query: t });
-    store.setTarget(r.target);
-    setParams({ q: t }, { replace: true });
+    // one store write: "quiet places in Delhi" moves to Delhi, "near me" looks around you
+    store.ask({ moodId: r.mood.id, target: r.target, query: t, cityId: r.city || null, near: !r.city && !!r.nearMe });
+    wantScroll.current = true;
+    startTransition(() => {
+      setReq(r);
+      setQ(t);
+      setParams({ q: t }, { replace: true });
+    });
   };
   const clearAsk = () => {
     setReq(null);
@@ -167,7 +185,7 @@ export default function Discover() {
         </div>
       </section>
 
-      <section className="disc-results">
+      <section className="disc-results" ref={resultsRef}>
         <div className="wrap disc-grid">
           <aside className="translate-card" aria-labelledby="tr-h">
             <h2 id="tr-h" className="translate-card-h display">
@@ -206,7 +224,7 @@ export default function Discover() {
 
           <div>
             <div className="row-head">
-              <h2 className="h3">
+              <h2 className="h3 disc-count" tabIndex={-1}>
                 {sc.near ? `Within ${sc.radiusKm} km of you` : 'Recommended for you'} <span className="count">{loading ? 'looking…' : `${ranked.length} matches`}</span>
               </h2>
               {sc.near && <RadiusChips />}

@@ -3,7 +3,7 @@ import { uiTokens } from './lib/theme.js';
 import { MOODS, moodById, ATTRS } from './data/moods.js';
 import { SEED_PLACES, replacePlaces, placeById, setCurrentCity, keepExternal } from './data/places.js';
 import { RADII, useHere, cityAt } from './lib/nearby.js';
-import { cityById, inCity, cityOfDistrict } from './data/cities/index.js';
+import { CITIES, cityById, inCity, cityOfDistrict } from './data/cities/index.js';
 import { TRAILS } from './data/trails.js';
 import { seedUsers, seedCollections, seedExperiences, seedFlags, seedUserData, seedUserTrails, seedEvents } from './data/seed.js';
 
@@ -72,11 +72,30 @@ function freshState() {
     resets: {},
     metrics,
     placesVersion: 0,
+    seededCities: CITIES.map((c) => c.id),
   };
+}
+
+// A city added after this browser's store was made: bring in its seed places and sample
+// experiences once, keeping everything people made (and anything an admin removed since).
+const FIRST_CITIES = ['mumbai', 'delhi', 'bengaluru', 'kolkata'];
+function addNewCities(s) {
+  const seeded = new Set(s.seededCities || FIRST_CITIES);
+  const added = CITIES.filter((c) => !seeded.has(c.id)).map((c) => c.id);
+  if (!added.length) return s;
+  const knownPlaces = new Set(s.places.map((p) => p.id));
+  const knownExp = new Set(s.experiences.map((e) => e.id));
+  const newPlaces = SEED_PLACES.filter((p) => added.includes(p.cityId) && !knownPlaces.has(p.id));
+  const newIds = new Set(newPlaces.map((p) => p.id));
+  const newExp = seedExperiences(Date.now()).filter((e) => newIds.has(e.placeId) && !knownExp.has(e.id));
+  return { ...s, places: [...s.places, ...newPlaces], experiences: [...s.experiences, ...newExp], seededCities: [...seeded, ...added] };
 }
 
 let state = load();
 if (!state || state.v !== 3) state = freshState();
+const grown = addNewCities(state);
+const citiesAdded = grown !== state;
+state = grown;
 if (state.cityId && !cityById[state.cityId]) state.cityId = null;
 // stores from before "near me" existed keep browsing the city they had chosen
 if (state.scope !== 'near' && state.scope !== 'city') state.scope = state.cityId ? 'city' : 'near';
@@ -96,6 +115,7 @@ const persist = () => {
     return false;
   }
 };
+if (citiesAdded) persist();
 const set = (patch) => {
   const prev = state;
   state = { ...state, ...patch };
@@ -172,13 +192,29 @@ export const store = {
 
   // mood
   setMood: (moodId, { log = false, query = '' } = {}) => {
-    set({ moodId, tune: null });
-    if (log) {
-      track('discover');
-      patchMyData((d) => ({ discoveries: [{ mood: moodId, query, at: Date.now() }, ...(d.discoveries || [])].slice(0, 50) }));
-    }
+    if (!log) return void set({ moodId, tune: null });
+    track('discover');
+    const key = state.session || 'anon';
+    const cur = myData();
+    set({ moodId, tune: null, userData: { ...state.userData, [key]: { ...cur, discoveries: [{ mood: moodId, query, at: Date.now() }, ...(cur.discoveries || [])].slice(0, 50) } } });
   },
   setTarget: (target) => set({ tune: { ...target } }),
+  // A typed request in one write (city or near-me, mood, readings, history): one save and one
+  // re-render instead of four, which is what made Discover stall after pressing Find it.
+  ask: ({ moodId, target, query = '', cityId = null, near = false }) => {
+    const patch = { moodId, tune: { ...target } };
+    if (cityId && cityById[cityId]) {
+      if (cityId !== state.cityId || state.scope !== 'city') {
+        setCurrentCity(cityId);
+        Object.assign(patch, { cityId, scope: 'city' });
+      }
+    } else if (near && state.scope !== 'near') patch.scope = 'near';
+    track('discover');
+    const key = state.session || 'anon';
+    const cur = myData();
+    patch.userData = { ...state.userData, [key]: { ...cur, discoveries: [{ mood: moodId, query, at: Date.now() }, ...(cur.discoveries || [])].slice(0, 50) } };
+    set(patch);
+  },
   setTune: (key, v) => {
     const base = state.tune || { ...moodById[state.moodId].target };
     set({ tune: { ...base, [key]: v } });

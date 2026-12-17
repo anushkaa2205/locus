@@ -25,6 +25,7 @@ export default function ReliefStage({
   className = '',
   ariaLabel,
   route = null,
+  mood: moodProp = null, // a demo mood that overrides the page's (landing showcase)
 }) {
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
@@ -32,7 +33,9 @@ export default function ReliefStage({
   const markerRefs = useRef({});
   const routeRef = useRef(null);
   const [gl] = useState(() => webglAvailable());
-  const { mood, target } = useMood();
+  const ctx = useMood();
+  const mood = moodProp || ctx.mood;
+  const target = moodProp ? moodProp.target : ctx.target;
   const current = useCity();
   // the city drawn: the one asked for, else the one being browsed, else a preview of the first
   const city = cityProp || current || cityById[DEFAULT_CITY];
