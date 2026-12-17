@@ -4,8 +4,6 @@
 
 LOCUS is a mood-first place finder. You say how you want to feel (quiet, alive, inspired) or type it the way you would say it ("somewhere green and quiet, not too crowded"). LOCUS turns that into six readings, ranks places by how close their atmosphere sits to those readings, and shows its working.
 
-It is a concept and portfolio project. See [About the data](#about-the-data) for what is real and what is sample content.
-
 ## What it does
 
 - **Moods, not stars.** Each mood is a target on six readings: noise, crowd, social energy, nature, light and how open the place is. Places carry the same six, so a match is a distance you can see, not a black box.
